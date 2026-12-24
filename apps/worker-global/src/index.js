@@ -13,11 +13,14 @@ const DIA_CADUCADO = /^(\/[a-z]{2}\/(?:[a-z0-9-]+\/)?)\d{4}-\d{2}-\d{2}\/?$/;
 
 const hoyEn = (tz) => new Intl.DateTimeFormat("sv-SE", { timeZone: tz }).format(new Date());
 
+/** La página 404 de la web, con su código de estado. */
+async function noEncontrada(request, url, env) {
+  const no = await env.ASSETS.fetch(new Request(new URL("/404", url)));
+  return new Response(request.method === "HEAD" ? null : no.body, { status: 404, headers: { "Content-Type": "text/html; charset=utf-8" } });
+}
+
 async function paginaViva(request, url, env) {
-  if (url.pathname.startsWith("/dia-siguiente/")) {
-    const no = await env.ASSETS.fetch(new Request(new URL("/404.html", url)));
-    return new Response(no.body, { status: 404, headers: { "Content-Type": "text/html; charset=utf-8" } });
-  }
+  if (url.pathname.startsWith("/dia-siguiente/")) return noEncontrada(request, url, env);
   if (request.method !== "GET" && request.method !== "HEAD") return null;
   const r = await env.ASSETS.fetch(new Request(new URL("/dia-siguiente/mapa.json", url)));
   if (!r.ok) return null;
@@ -49,6 +52,7 @@ export default {
       const existe = await env.ASSETS.fetch(new Request(destino, { method: "HEAD" }));
       if (existe.ok) return Response.redirect(destino.href, 301);
     }
-    return env.ASSETS.fetch(request);
+    const r = await env.ASSETS.fetch(request);
+    return r.status === 404 ? noEncontrada(request, url, env) : r;
   },
 };
