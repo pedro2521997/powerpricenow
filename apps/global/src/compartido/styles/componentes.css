@@ -776,50 +776,44 @@
   display: block;
   margin-inline: auto;
 }
+/* El alto va también como mínimo: mientras espera el anuncio, Google pone «height: 0» en el propio hueco. */
 .anuncio--horizontal :is(ins, .anuncio__m) {
   width: 300px;
   height: 250px;
+  min-height: 250px;
 }
 @media (min-width: 370px) {
   .anuncio--horizontal :is(ins, .anuncio__m) {
     width: 336px;
     height: 280px;
+    min-height: 280px;
   }
 }
 @media (min-width: 800px) {
   .anuncio--horizontal :is(ins, .anuncio__m) {
     width: 728px;
     height: 90px;
+    min-height: 90px;
   }
 }
 @media (min-width: 1040px) {
   .anuncio--horizontal :is(ins, .anuncio__m) {
     width: 970px;
     height: 90px;
+    min-height: 90px;
   }
 }
 .anuncio--lateral :is(ins, .anuncio__m) {
   width: 300px;
   height: 600px;
 }
-/* Dentro de una guía y al final de la página los dibuja Google con el ancho del hueco: aquí solo se reserva el alto. */
+/* Dentro de una guía lo dibuja Google con el ancho del hueco: aquí solo se reserva el alto. */
 .anuncio--articulo {
   margin-block: 32px;
   padding-inline: 16px;
 }
 .anuncio--articulo :is(ins, .anuncio__m) {
   min-height: 250px;
-}
-.anuncio--multiplex {
-  padding-inline: 16px;
-}
-.anuncio--multiplex :is(ins, .anuncio__m) {
-  min-height: 420px;
-}
-@media (min-width: 800px) {
-  .anuncio--multiplex :is(ins, .anuncio__m) {
-    min-height: 260px;
-  }
 }
 /* Google no tiene anuncio para este hueco, o el navegador los bloquea: se quita entero. */
 .anuncio:has(> ins[data-ad-status="unfilled"]),

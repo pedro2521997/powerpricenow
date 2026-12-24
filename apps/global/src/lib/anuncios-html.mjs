@@ -9,7 +9,7 @@
 
 import config from "../anuncios.json" with { type: "json" };
 
-/** @typedef {"horizontal" | "articulo" | "lateral" | "multiplex"} TipoAnuncio */
+/** @typedef {"horizontal" | "articulo" | "lateral"} TipoAnuncio */
 
 /** ¿Se muestran huecos de muestra, del tamaño real, en vez de anuncios? En desarrollo, o al construir con PREVIEW_ANUNCIOS=1.
  *  Así en local nunca se piden anuncios de verdad (Google podría contarlos como tráfico no válido). */
@@ -22,14 +22,13 @@ export const clienteAdsense = () => config.cliente;
 export const cuentaAdsense = () => (/^ca-pub-(?!0+$)\d{10,}$/.test(config.cliente) ? config.cliente : null);
 
 /** El tamaño de «horizontal» y «lateral» lo fija el CSS (.anuncio en componentes.css) según el ancho de la pantalla, sin
- *  data-ad-format: así Google no los estira y el hueco mide siempre lo mismo. El «multiplex» del final va en una sola
- *  fila de cuatro en el ordenador y en una lista de cuatro en el móvil.
+ *  data-ad-format: así Google no los estira y el hueco mide siempre lo mismo. El del final de la página también
+ *  es «horizontal»: el «multiplex» de Google no admite un alto fijo y movía el pie al cargar.
  *  @type {Record<TipoAnuncio, string>} */
 const FORMATO = {
   horizontal: "",
   lateral: "",
   articulo: ' data-ad-layout="in-article" data-ad-format="fluid"',
-  multiplex: ' data-ad-format="autorelaxed" data-matched-content-ui-type="image_sidebyside,image_stacked" data-matched-content-rows-num="4,1" data-matched-content-columns-num="1,4"',
 };
 
 /**

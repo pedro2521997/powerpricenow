@@ -34,7 +34,7 @@ Todos salen de `lib/anuncios-html.mjs` y `components/Anuncio.astro`.
 
 - **Primero el dato.** Nunca justo debajo de la cabecera, ni dos seguidos sin contenido en medio.
 - Como mucho dos horizontales por página, más el bloque del final.
-- Tamaño exacto y reservado: 336×280 en el móvil, 728×90 en tabletas, 970×90 en el ordenador. El del final, una fila de cuatro (una lista en el móvil).
+- Tamaño exacto y reservado: 336×280 en el móvil, 728×90 en tabletas, 970×90 en el ordenador. También el del final: el «multiplex» de Google no admite un alto fijo y movía el pie al cargar.
 - Siempre en su panel gris cálido y con la etiqueta en el idioma de la página.
 - Si Google no tiene anuncio o hay un bloqueador, el hueco desaparece.
 - En local se ven huecos de muestra del mismo tamaño, nunca anuncios reales. `PREVIEW_ANUNCIOS=1 npm run build` hace lo mismo en la web construida.
