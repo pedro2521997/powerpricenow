@@ -1,10 +1,10 @@
 // Carburantes en la web global: qué países tienen páginas, URLs, formato en la moneda de cada país y vecinos.
-// Los datos (semanales, Comisión Europea) los comparte con la web española: web/src/lib/compartido/carburantes-ue.ts.
+// Los datos (semanales, Comisión Europea) se leen en src/compartido/carburantes-ue.ts.
 
 import fxJson from "../../../../data/global/fx.json";
 import { PAISES, absoluta, type Pais } from "./datos";
 import { TEXTOS_C, enPais, type TextosCarburantes } from "./textos-carburantes";
-import { PAISES_UE, nombrePais, ultimo, type ProductoUE } from "../../../web/src/lib/compartido/carburantes-ue";
+import { PAISES_UE, nombrePais, ultimo, type ProductoUE } from "../compartido/carburantes-ue";
 
 const fx = fxJson as Record<string, number | string>;
 

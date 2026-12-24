@@ -1,6 +1,6 @@
 // Bloque de precios de un día para cualquier país: resumen, mejores horas y gráfico de 24 horas.
 // Sin dependencias del build: se usa igual al generar la página y en el navegador al cambiar de día.
-// Usa las mismas clases CSS que la web española (apps/web/src/styles/componentes.css).
+// Usa las mismas clases CSS que comparadortarifaluz.es (src/compartido/styles/componentes.css).
 
 import { TEXTOS, type Idioma, type Textos } from "./textos";
 import { TEXTOS_V } from "./textos-visual";

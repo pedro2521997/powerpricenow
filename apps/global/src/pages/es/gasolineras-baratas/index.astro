@@ -5,7 +5,7 @@ import Base from "../../../layouts/Base.astro";
 import Anuncio from "../../../components/Anuncio.astro";
 import SinDatosCarburantes from "../../../components/SinDatosCarburantes.astro";
 import { HAY_GASOLINERAS, ESTACIONES, FECHA, HORA, PROVINCIAS, stats, eurL, urlProvincia } from "../../../lib/gasolineras";
-import { fechaMedia } from "../../../../../web/src/lib/formato";
+import { fechaMedia } from "../../../compartido/formato";
 
 const filas = PROVINCIAS.map((p) => ({ p, g: stats(p.estaciones, "g95"), d: stats(p.estaciones, "diesel") }));
 const g = HAY_GASOLINERAS ? stats(ESTACIONES, "g95") : null;

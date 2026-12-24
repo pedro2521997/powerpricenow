@@ -3,7 +3,7 @@
 
 import { leerJson } from "./ficheros";
 import { PAISES_C, CC, slugTexto } from "./carburantes";
-import { nombrePais } from "../../../web/src/lib/compartido/carburantes-ue";
+import { nombrePais } from "../compartido/carburantes-ue";
 import { TEXTOS_M } from "./textos-mapa";
 import { absoluta, type Pais } from "./datos";
 

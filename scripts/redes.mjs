@@ -1,29 +1,26 @@
 // Publica en redes sociales los datos del día, sin intervención:
-//  - Luz de mañana (PVPC) en cuanto Red Eléctrica la publica (ejecución de la tarde del build diario).
-//  - Gasolina y diésel de hoy en España (ejecución del mediodía), con enlace a powerpricenow.com.
+//  - Gasolina y diésel de hoy en España (ejecución del mediodía) y, solo en el canal de Telegram, el resto (scripts/redes-canales.mjs).
+// La luz de España la publica comparadortarifaluz.es, que está en otro repositorio, en su propio canal.
 // Cada red solo se usa si sus secretos existen; sin ninguno, el script no hace nada.
 //   X:        X_API_KEY, X_API_SECRET, X_ACCESS_TOKEN, X_ACCESS_SECRET (OAuth 1.0a, permiso de lectura y escritura)
 //   Bluesky:  BLUESKY_USUARIO (p. ej. cuenta.bsky.social), BLUESKY_CLAVE (contraseña de aplicación)
 //   Telegram: TELEGRAM_BOT_TOKEN, TELEGRAM_CANAL (@canal de powerpricenow)
-//             BOT_LUZ_TOKEN, BOT_LUZ_CANAL (@canal de la luz; el bot de la luz, administrador del canal)
 // Lo ya publicado se apunta por red en data/redes.json (va al repositorio): nunca se repite una publicación
 // y, si una red falla, se reintenta en la siguiente ejecución sin duplicar las demás.
 // Los textos salen de plantillas con los datos: sin IA, para que ninguna cifra sea inventada.
 //
 // Uso: node scripts/redes.mjs                 publica lo que toque según la hora de Madrid
 //      node scripts/redes.mjs --simular [dir] genera textos e imágenes sin publicar (por defecto en ./redes-prueba)
-//      node scripts/redes.mjs --forzar luz|carburantes|luz-hoy|consejo|coche|provincia|promo   ignora la hora (no lo ya publicado)
+//      node scripts/redes.mjs --forzar carburantes|coche|provincia|promo   ignora la hora (no lo ya publicado)
 
 import { createHmac, randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { publicacionCoche, publicacionConsejo, publicacionLuzHoy, publicacionPromo, publicacionProvincia } from "./redes-canales.mjs";
+import { publicacionCoche, publicacionPromo, publicacionProvincia } from "./redes-canales.mjs";
 
 const DATA = new URL("../data/", import.meta.url);
 const ESTADO = new URL("redes.json", DATA);
 
-const CANAL = "https://t.me/powerpricenow";
-const LUZ = "https://comparadortarifaluz.es";
 const PPN = "https://powerpricenow.com/es";
 
 /** Marca la visita como venida de la red (Telegram no manda «referer»: sin esto no se distingue en la analítica). */
@@ -44,7 +41,6 @@ const fechaTexto = (f, opciones) => new Intl.DateTimeFormat("es-ES", { timeZone:
 export const fechaLarga = (f) => fechaTexto(f, { weekday: "long", day: "numeric", month: "long" }).replace(",", "");
 const fechaCorta = (f) => fechaTexto(f, { day: "numeric", month: "long" });
 const num = (v, d = 3) => v.toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d });
-const hh = (h) => String(h % 24).padStart(2, "0");
 const pct = (a, b) => ((a - b) / b) * 100;
 const flecha = (p) => (Math.abs(p) < 0.5 ? "sin cambios" : `${p > 0 ? "▲" : "▼"} ${num(Math.abs(p), 1)} %`);
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -59,79 +55,6 @@ export function longitudX(texto) {
     n += uno ? 1 : 2;
   }
   return n;
-}
-
-// ---------------- Luz de mañana ----------------
-
-/** Franja de `horas` seguidas más barata (o más cara). */
-export function franja(precios, horas, cara = false) {
-  let mejor = null;
-  for (let h = 0; h + horas <= precios.length; h++) {
-    const tramo = precios.slice(h, h + horas);
-    if (tramo.some((p) => p == null)) continue;
-    const media = tramo.reduce((a, b) => a + b, 0) / horas;
-    if (!mejor || (cara ? media > mejor.media : media < mejor.media)) mejor = { inicio: h, media };
-  }
-  return mejor;
-}
-
-export function textoLuz(fecha, precios, preciosHoy) {
-  const validos = precios.filter((p) => p != null);
-  const media = validos.reduce((a, b) => a + b, 0) / validos.length;
-  const barata = franja(precios, 2);
-  const cara = franja(precios, 2, true);
-  const min = Math.min(...validos);
-  const hoy = preciosHoy?.filter((p) => p != null) ?? [];
-  const mediaHoy = hoy.length >= 20 ? hoy.reduce((a, b) => a + b, 0) / hoy.length : null;
-  const lineas = [
-    `💡 Precio de la luz mañana, ${fechaLarga(fecha)} (PVPC)`,
-    ``,
-    `🟢 Más barata: ${hh(barata.inicio)}–${hh(barata.inicio + 2)} h · ${num(barata.media)} €/kWh`,
-    `🔴 Más cara: ${hh(cara.inicio)}–${hh(cara.inicio + 2)} h · ${num(cara.media)} €/kWh`,
-    `📊 Media: ${num(media)} €/kWh${mediaHoy ? ` (${Math.abs(pct(media, mediaHoy)) < 0.5 ? "igual que hoy" : `${flecha(pct(media, mediaHoy))} frente a hoy`})` : ""}`,
-  ];
-  if (min < 0.08) lineas.push(``, `⚡ A las ${hh(precios.indexOf(min))} h baja a ${num(min)} €/kWh: ideal para poner lavadoras o cargar el coche.`);
-  const texto = [...lineas, ``, `#PrecioLuz #PVPC`].join("\n");
-  return longitudX(texto) <= 280 ? texto : lineas.join("\n");
-}
-
-export function imagenLuz(fecha, precios, titulo = "Precio de la luz mañana") {
-  const W = 1200, H = 675, x0 = 90, x1 = W - 50, y0 = 175, y1 = H - 110;
-  const validos = precios.filter((p) => p != null);
-  const max = Math.max(...validos), min = Math.min(...validos);
-  const techo = Math.ceil((max * 1.12) / 0.05) * 0.05;
-  const suelo = Math.min(0, Math.floor(min / 0.05) * 0.05);
-  const y = (v) => y1 - ((v - suelo) / (techo - suelo)) * (y1 - y0);
-  const ordenados = [...validos].sort((a, b) => a - b);
-  const t1 = ordenados[Math.floor(validos.length / 3)], t2 = ordenados[Math.floor((2 * validos.length) / 3)];
-  const color = (p) => (p < t1 ? "#1f9d55" : p < t2 ? "#e3a008" : "#d64545");
-  const ancho = (x1 - x0) / 24;
-  const barras = precios
-    .map((p, h) => {
-      if (p == null) return "";
-      const x = x0 + h * ancho + 4;
-      const yt = y(Math.max(p, 0)), yb = y(Math.min(p, 0));
-      const etiqueta = p === max || p === min
-        ? `<text x="${x + (ancho - 8) / 2}" y="${yt - 10}" text-anchor="middle" font-size="20" font-weight="700" fill="#1b1b1b">${num(p)}</text>`
-        : "";
-      return `<rect x="${x}" y="${yt}" width="${ancho - 8}" height="${Math.max(yb - yt, 2)}" rx="4" fill="${color(p)}"/>${etiqueta}`;
-    })
-    .join("");
-  const guias = [];
-  for (let v = suelo; v <= techo + 1e-9; v += techo - suelo > 0.3 ? 0.1 : 0.05) {
-    guias.push(`<line x1="${x0}" x2="${x1}" y1="${y(v)}" y2="${y(v)}" stroke="#e5e5e5"/><text x="${x0 - 12}" y="${y(v) + 7}" text-anchor="end" font-size="19" fill="#6b6b6b">${num(v, 2)}</text>`);
-  }
-  const horas = Array.from({ length: 8 }, (_, i) => i * 3)
-    .map((h) => `<text x="${x0 + h * ancho + ancho / 2}" y="${y1 + 32}" text-anchor="middle" font-size="20" fill="#6b6b6b">${hh(h)} h</text>`)
-    .join("");
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif">
-<rect width="${W}" height="${H}" fill="#ffffff"/>
-<text x="${x0 - 40}" y="78" font-size="44" font-weight="700" fill="#1b1b1b">${titulo}</text>
-<text x="${x0 - 40}" y="124" font-size="26" fill="#4a4a4a">${esc(fechaLarga(fecha))} · PVPC en €/kWh, sin impuestos</text>
-${guias.join("")}${barras}${horas}
-<text x="${x0 - 40}" y="${H - 30}" font-size="22" fill="#4a4a4a">comparadortarifaluz.es</text>
-<text x="${x1}" y="${H - 30}" text-anchor="end" font-size="20" fill="#6b6b6b">Datos: Red Eléctrica</text>
-</svg>`;
 }
 
 // ---------------- Gasolina y diésel ----------------
@@ -291,9 +214,8 @@ const REDES = {
       await pedir(`${pds}/com.atproto.repo.createRecord`, { method: "POST", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify({ repo: sesion.did, collection: "app.bsky.feed.post", record }) }, "Bluesky post");
     },
   },
-  // Canal de powerpricenow (gasolina y coche) y canal de la luz (bot de comparadortarifaluz.es, BOT_LUZ_*).
+  // Canal de powerpricenow (gasolina y coche).
   telegram: canalTelegram("TELEGRAM_BOT_TOKEN", "TELEGRAM_CANAL"),
-  telegramLuz: canalTelegram("BOT_LUZ_TOKEN", "BOT_LUZ_CANAL"),
 };
 
 /** Publicación en un canal de Telegram con el bot de `varToken` (administrador del canal `varCanal`, «@nombre»). */
@@ -306,9 +228,9 @@ function canalTelegram(varToken, varCanal) {
       // botones grandes bajo el mensaje (el objetivo del canal es llevar visitas a las webs).
       const cuerpo = `${texto.replace(/\n*#.*$/, "")}\n\n📲 ¿Te sirve? Compártelo: t.me/${canal.replace(/^@/, "")}`;
       const teclado = botones.map((fila) => fila.map((b) => ({ ...b, url: conUtm(b.url, "telegram", clave) })));
-      // Y un botón al bot que responde preguntas: el de la luz o el de gasolineras.
-      const bot = await usuarioBot(/^(luz|consejo)/.test(clave) ? process.env.BOT_LUZ_TOKEN : process.env.TELEGRAM_BOT_TOKEN);
-      if (bot) teclado.push([{ text: /^(luz|consejo)/.test(clave) ? "🤖 Pregúntale al bot: tu mejor tarifa" : "🤖 Pregúntale al bot: la más barata cerca de ti", url: `https://t.me/${bot}` }]);
+      // Y un botón al bot que responde preguntas.
+      const bot = await usuarioBot(token);
+      if (bot) teclado.push([{ text: "🤖 Pregúntale al bot: la más barata cerca de ti", url: `https://t.me/${bot}` }]);
       const api = `https://api.telegram.org/bot${token}`;
       if (png) {
         const form = new FormData();
@@ -340,32 +262,6 @@ async function usuarioBot(token) {
 // ---------------- Qué toca publicar ----------------
 
 const leer = (u) => JSON.parse(readFileSync(u, "utf8"));
-const precios = (f) => {
-  const u = new URL(`precios/${f}.json`, DATA);
-  return existsSync(u) ? leer(u).precios : null;
-};
-
-function publicacionLuz(hoy) {
-  const manana = sumarDias(hoy, 1);
-  const p = precios(manana);
-  if (!p || p.filter((v) => v != null).length < 23) return null;
-  const barata = franja(p, 2), cara = franja(p, 2, true);
-  return {
-    clave: "luz",
-    fecha: manana,
-    redes: ["x", "bluesky", "telegramLuz"], // en powerpricenow no: su canal es solo de gasolina y coche
-    texto: textoLuz(manana, p, precios(hoy)),
-    svg: imagenLuz(manana, p),
-    alt: `Gráfico de barras del precio de la luz (PVPC) hora a hora del ${fechaLarga(manana)}. Lo más barato, de ${hh(barata.inicio)} a ${hh(barata.inicio + 2)} h; lo más caro, de ${hh(cara.inicio)} a ${hh(cara.inicio + 2)} h.`,
-    enlace: `${LUZ}/precio-luz-manana/`,
-    // Botones bajo la imagen en Telegram, también hacia la otra web.
-    botones: [
-      [{ text: "⚡ Ver el precio hora a hora", url: `${LUZ}/precio-luz-manana/` }],
-      [{ text: "🧺 ¿Cuánto cuesta poner la lavadora?", url: `${LUZ}/cuanto-gasta/lavadora/` }],
-      [{ text: "⛽ Gasolineras más baratas hoy", url: `${PPN}/precio-gasolina-hoy/` }],
-    ],
-  };
-}
 
 function publicacionCarburantes(hoy) {
   const dir = new URL("carburantes/resumen/", DATA);
@@ -398,18 +294,14 @@ async function main() {
   const forzar = args.includes("--forzar") ? args[args.indexOf("--forzar") + 1] : null;
   const { fecha: hoy, hora } = madrid();
 
-  // Franjas (hora de Madrid). La luz de mañana, por la tarde (Red Eléctrica la da hacia las 20:15); la gasolina,
-  // desde las 11, cuando el Ministerio ya tiene los precios del día. El resto solo va a los canales de Telegram
+  // Franjas (hora de Madrid). La gasolina, desde las 10, cuando el Ministerio ya tiene los precios del día. El resto solo va a los canales de Telegram
   // (scripts/redes-canales.mjs). Franjas anchas: GitHub lanza los horarios hasta 4 horas tarde y con franjas cortas la
   // gasolina y la provincia se perdían casi todos los días. El workflow redes.yml se lanza a esas horas; el build diario, por la tarde.
   const toca = (clave, desde, hasta) => forzar ? forzar === clave : simular || (hora >= desde && hora <= hasta);
   const candidatas = [];
-  if (toca("luz-hoy", 7, 11)) candidatas.push(publicacionLuzHoy(hoy, imagenLuz));
-  if (toca("consejo", 12, 16)) candidatas.push(await publicacionConsejo(hoy));
   if (toca("coche", 9, 22)) candidatas.push(publicacionCoche(hoy));
   if (toca("provincia", 12, 22)) candidatas.push(await publicacionProvincia(hoy));
-  if (toca("promo", 17, 22)) candidatas.push(publicacionPromo(hoy) ?? (simular ? publicacionPromo("2026-12-11") : null));
-  if (toca("luz", 18, 23)) candidatas.push(publicacionLuz(hoy) ?? (simular ? publicacionLuz(sumarDias(hoy, -1)) : null));
+  if (toca("promo", 17, 22)) candidatas.push(publicacionPromo(hoy) ?? (simular ? publicacionPromo("2026-12-12") : null));
   if (toca("carburantes", 10, 22)) candidatas.push(publicacionCarburantes(hoy) ?? (simular ? publicacionCarburantes(readdirSync(new URL("carburantes/resumen/", DATA)).sort().at(-1).slice(0, 10)) : null));
 
   const sharp = (await import("sharp")).default;

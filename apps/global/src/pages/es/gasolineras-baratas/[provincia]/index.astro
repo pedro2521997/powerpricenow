@@ -4,11 +4,11 @@ import IlusHero from "../../../../components/IlusHero.astro";
 // y todos los municipios con su media (enlazan a la página de cada municipio).
 import Base from "../../../../layouts/Base.astro";
 import Anuncio from "../../../../components/Anuncio.astro";
-import CanalTelegram from "../../../../../../web/src/components/CanalTelegram.astro";
+import CanalTelegram from "../../../../compartido/CanalTelegram.astro";
 import TablaEstaciones from "../../../../components/TablaEstaciones.astro";
 import { esquemaFaq } from "../../../../lib/datos";
-import { fechaMedia } from "../../../../../../web/src/lib/formato";
-import { graficaLineas } from "../../../../../../web/src/lib/compartido/grafica-svg";
+import { fechaMedia } from "../../../../compartido/formato";
+import { graficaLineas } from "../../../../compartido/grafica-svg";
 import {
   ESTACIONES, FECHA, HORA, PROVINCIAS, MUNICIPIOS, PRODUCTOS, stats, masBaratas, eurL, eurL2, urlMunicipio, serieDiaria, ahorroDeposito, type Provincia, type Producto,
   urlEnMapa,

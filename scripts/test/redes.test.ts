@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 // @ts-expect-error módulo .mjs sin tipos
-import { firmaOAuth, longitudX, textoLuz, textoCarburantes, franja } from "../redes.mjs";
+import { firmaOAuth, longitudX, textoCarburantes } from "../redes.mjs";
 
 describe("redes sociales", () => {
   it("firma OAuth 1.0a como el ejemplo de la documentación de X", () => {
@@ -22,15 +22,6 @@ describe("redes sociales", () => {
     expect(longitudX("hola")).toBe(4);
     expect(longitudX("💡")).toBe(2);
     expect(longitudX("ver https://powerpricenow.com/es/precio-gasolina-hoy/")).toBe(4 + 23);
-  });
-
-  it("la luz cabe en un tuit incluso con aviso de precio bajo", () => {
-    const p = Array.from({ length: 24 }, (_, h) => (h === 14 ? 0.012 : 0.1 + h / 100));
-    expect(franja(p, 2)!.inicio).toBe(0);
-    const t = textoLuz("2026-12-10", p, p);
-    expect(t).toContain("jueves 10 de diciembre");
-    expect(t).toContain("A las 14 h baja a 0,012 €/kWh");
-    expect(longitudX(t)).toBeLessThanOrEqual(280);
   });
 
   it("la gasolina deja fuera Canarias, Ceuta y Melilla y cabe en un tuit", () => {

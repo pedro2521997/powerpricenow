@@ -1,22 +1,21 @@
-# Publicaciones de los canales a lo largo del día (scripts/redes.mjs decide qué toca según la hora de Madrid).
-# La luz de mañana y la gasolina también salen desde diario.yml; nada se publica dos veces (data/redes.json).
+# Publicaciones del canal a lo largo del día (scripts/redes.mjs decide qué toca según la hora de Madrid).
+# También salen desde diario.yml; nada se publica dos veces (data/redes.json).
 # GitHub lanza los horarios con retraso (a veces más de media hora): por eso las franjas del script son anchas.
 # A mano: Actions → Publicar en redes → Run workflow → elige qué. Si ya se publicó hoy, no se repite.
 name: Publicar en redes
 
 on:
   schedule:
-    - cron: "30 6 * * *"  # 7:30 Madrid en invierno (8:30 en verano): la luz de hoy (canal de la luz)
-    - cron: "30 11 * * *" # 12:30 (13:30): consejo del día (canal de la luz) y gasolina de hoy si ya está
-    - cron: "0 14 * * *"  # 15:00 (16:00): repaso por si la gasolina o el consejo no salieron
-    - cron: "30 16 * * *" # 17:30 (18:30): provincia del día (canal de powerpricenow)
+    - cron: "30 11 * * *" # 12:30 Madrid en invierno (13:30 en verano): contenido del día y gasolina de hoy si ya está
+    - cron: "0 14 * * *"  # 15:00 (16:00): repaso por si la gasolina no salió
+    - cron: "30 16 * * *" # 17:30 (18:30): provincia del día
   workflow_dispatch:
     inputs:
       que:
         description: "Qué publicar"
         type: choice
-        options: [carburantes, luz, luz-hoy, consejo, coche, provincia, promo]
-        default: carburantes
+        options: [según la hora, carburantes, coche, provincia, promo]
+        default: según la hora
 
 concurrency:
   group: build-diario
@@ -27,6 +26,7 @@ permissions:
 
 jobs:
   publicar:
+    if: ${{ vars.GLOBAL_ACTIVO == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -45,7 +45,7 @@ jobs:
       # Una ejecución que ha esperado en la cola parte del código de cuando se lanzó: se lee lo ya publicado por la
       # anterior para no repetirlo.
       - run: git fetch -q origin main && git checkout -q FETCH_HEAD -- data/redes.json
-      - run: node scripts/redes.mjs ${{ inputs.que && format('--forzar {0}', inputs.que) || '' }}
+      - run: node scripts/redes.mjs ${{ inputs.que && inputs.que != 'según la hora' && format('--forzar {0}', inputs.que) || '' }}
         env:
           X_API_KEY: ${{ secrets.X_API_KEY }}
           X_API_SECRET: ${{ secrets.X_API_SECRET }}
@@ -55,12 +55,10 @@ jobs:
           BLUESKY_CLAVE: ${{ secrets.BLUESKY_CLAVE }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CANAL: ${{ secrets.TELEGRAM_CANAL }}
-          BOT_LUZ_TOKEN: ${{ secrets.BOT_LUZ_TOKEN }}
-          BOT_LUZ_CANAL: ${{ secrets.BOT_LUZ_CANAL }}
       - name: Guardar lo publicado
         if: ${{ !cancelled() }}
         run: |
-          git config user.name "comparadortarifaluz-bot"
-          git config user.email "bot@comparadortarifaluz.es"
+          git config user.name "powerpricenow-bot"
+          git config user.email "bot@powerpricenow.com"
           git add data/redes.json data/carburantes/resumen
           git diff --cached --quiet || (git commit -m "Redes: publicado ${{ inputs.que || 'según la hora' }}" && git pull --rebase -X theirs --autostash origin main && git push)

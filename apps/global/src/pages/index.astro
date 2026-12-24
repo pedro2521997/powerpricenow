@@ -4,14 +4,14 @@ import Base from "../layouts/Base.astro";
 import Anuncio from "../components/Anuncio.astro";
 import MarcaCtl from "../components/MarcaCtl.astro";
 import { SITIO } from "../config";
-import Tarjeta from "../../../web/src/components/Tarjeta.astro";
+import Tarjeta from "../compartido/Tarjeta.astro";
 import IlusHero from "../components/IlusHero.astro";
 import { MERCADOS, info, hoyDe, alternativas, urlManana } from "../lib/datos";
 import { bandera, TEXTOS_V } from "../lib/textos-visual";
 import { TEXTOS } from "../lib/textos";
 import { valor } from "../lib/bloque";
 import { PAISES_C, textosC, urlPrecios, litro, CC } from "../lib/carburantes";
-import { ultimo } from "../../../web/src/lib/compartido/carburantes-ue";
+import { ultimo } from "../compartido/carburantes-ue";
 
 const filas = MERCADOS.filter((m) => m.principal).map((m) => ({ m, i: info(m, hoyDe(m)) }));
 const V = TEXTOS_V.en;

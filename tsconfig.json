@@ -9,5 +9,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["packages", "scripts"]
+  "include": ["scripts"]
 }

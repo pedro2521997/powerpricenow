@@ -6,8 +6,7 @@ dist/
 *.log
 .wrangler-dry/
 
-# Facturas reales de ejemplo para afinar el lector de PDF: nunca al repositorio
-docs/facturas-ejemplo/
+# Gasolineras: se descargan en cada build
 data/carburantes/estaciones.json
 data/estaciones/
 redes-prueba/

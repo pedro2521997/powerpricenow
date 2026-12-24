@@ -1,8 +1,8 @@
 ---
 // Plantilla de la web global. Usa los estilos de la web española (mismo diseño) y añade idioma, hreflang
 // y el selector de país. AdSense igual que en la web española (lib/anuncios-html.mjs + anuncios.json).
-import "../../../web/src/styles/global.css";
-import "../../../web/src/styles/componentes.css";
+import "../compartido/styles/global.css";
+import "../compartido/styles/componentes.css";
 import Anuncio from "../components/Anuncio.astro";
 import Logo from "../components/Logo.astro";
 import MarcaCtl from "../components/MarcaCtl.astro";
@@ -16,7 +16,7 @@ import { TEXTOS_M } from "../lib/textos-mapa";
 import { zonasDe, urlZonas } from "../lib/zonas";
 import { TEXTOS, type Idioma } from "../lib/textos";
 import { codigoAdsense, clienteAdsense, cuentaAdsense } from "../lib/anuncios-html.mjs";
-import { TELEGRAM_URL } from "../../../web/src/config";
+import { TELEGRAM_URL } from "../config";
 // La fuente del texto (alfabeto latino básico) se pide junto al HTML, sin esperar a la hoja de estilos.
 import fuente from "@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2?url";
 
@@ -236,7 +236,7 @@ const paisesMenu = PAISES.filter((p) => PAISES_CON_DATOS.includes(p) || p.cc ===
     }
     <script>
       import "../scripts/grafico";
-      import "../../../web/src/scripts/tarjetas";
+      import "../compartido/tarjetas";
     </script>
   </body>
 </html>

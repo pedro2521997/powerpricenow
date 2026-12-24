@@ -2,7 +2,7 @@
 // así Search Console dice por separado cuántas páginas de cada tipo tiene indexadas.
 import { MERCADOS, diasDe, diasConPagina, diaIndexable, zonaIndexable, detalleIndexable, mesIndexable, hoyDe, urlManana, urlFecha, absoluta } from "./datos";
 import { PAISES_C, CC, urlPrecios, urlCalefaccion, urlEuropa, urlDestino, destinos, hay } from "./carburantes";
-import { ACTUALIZADO } from "../../../web/src/lib/compartido/carburantes-ue";
+import { ACTUALIZADO } from "../compartido/carburantes-ue";
 import { GUIAS, urlGuia, urlGuias } from "./guias";
 import { MAPAS, tieneMapas, urlMapa, estaciones } from "./mapa";
 import { HAY_GASOLINERAS, FECHA as FECHA_ES, PROVINCIAS, MUNICIPIOS, ESTACIONES, urlProvincia, urlMunicipio, urlEstacion, tieneFicha, gemelaPrincipal } from "./gasolineras";

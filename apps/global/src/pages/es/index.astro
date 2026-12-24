@@ -4,14 +4,14 @@ import IlusHero from "../../components/IlusHero.astro";
 // El precio de la luz de España está en la web española (comparadortarifaluz.es), a la que se enlaza.
 import Base from "../../layouts/Base.astro";
 import MarcaCtl from "../../components/MarcaCtl.astro";
-import CanalTelegram from "../../../../web/src/components/CanalTelegram.astro";
+import CanalTelegram from "../../compartido/CanalTelegram.astro";
 import { HAY_GASOLINERAS, ESTACIONES, FECHA, HORA, PROVINCIAS, stats, eurL } from "../../lib/gasolineras";
 import { PAISES } from "../../lib/datos";
 import { urlCalefaccion, urlEuropa } from "../../lib/carburantes";
 import { urlMapa, estaciones } from "../../lib/mapa";
 import { guiasDe, urlGuia } from "../../lib/guias";
 import { SITIO } from "../../config";
-import { fechaMedia } from "../../../../web/src/lib/formato";
+import { fechaMedia } from "../../compartido/formato";
 
 const es = PAISES.find((p) => p.cc === "es")!;
 const g = HAY_GASOLINERAS ? stats(ESTACIONES, "g95") : null;

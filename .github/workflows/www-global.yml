@@ -1,5 +1,5 @@
 # Publica la redirección de www.powerpricenow.com. Va aparte del build diario porque casi nunca cambia.
-name: Redirección www de la web global
+name: Redirección www
 
 on:
   workflow_dispatch:
@@ -14,6 +14,7 @@ permissions:
 
 jobs:
   desplegar:
+    if: ${{ vars.GLOBAL_ACTIVO == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

@@ -9,6 +9,7 @@
 // Uso: node scripts/carburantes.mjs [--solo-es | --solo-ue]
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { leerXlsx } from "./lib/xlsx.mjs";
 
 const DIR = new URL("../data/carburantes/", import.meta.url);
@@ -83,7 +84,13 @@ export function compactar(e) {
 // la descarga directa, está el relevo: un ordenador en España ejecuta scripts/ministerio-casa.mjs y deja la lista,
 // tal cual, en la rama `ministerio` del repositorio.
 const DIRECTO = "https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/";
-const RELEVO = "https://raw.githubusercontent.com/pedro2521997/comparadortarifaluz/ministerio/ministerio.json";
+// Se lee con git, no por la web: así funciona también con el repositorio privado.
+const RAIZ = new URL("..", import.meta.url);
+function relevo() {
+  const git = (...args) => execFileSync("git", args, { cwd: RAIZ, encoding: "utf8", maxBuffer: 2 ** 28, timeout: 120000 });
+  git("fetch", "--quiet", "--no-tags", "origin", "+refs/heads/ministerio:refs/relevo/ministerio");
+  return JSON.parse(git("show", "refs/relevo/ministerio:ministerio.json"));
+}
 
 const valida = (j) => j?.ResultadoConsulta === "OK" && fechaMinisterio(j.Fecha) && j.ListaEESSPrecio?.length > 0;
 
@@ -108,7 +115,7 @@ async function listaMinisterio() {
     console.error(`Ministerio directo: ${e.message}`);
   }
   // 2) Relevo desde España, si es más reciente que lo que ya hay.
-  const j = await (await descargar(RELEVO)).json();
+  const j = relevo();
   if (!valida(j)) throw new Error("Relevo del Ministerio: respuesta inesperada");
   const f = fechaMinisterio(j.Fecha);
   if (`${f.fecha} ${f.hora}` <= guardada()) throw new Error(`Relevo del Ministerio sin datos nuevos (${f.fecha} ${f.hora})`);

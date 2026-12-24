@@ -1,12 +1,12 @@
-// Revisa la web construida (apps/web/dist): longitud del título y de la meta descripción de cada página.
+// Revisa la web construida (apps/global/dist): longitud del título y de la meta descripción de cada página.
 // Bing y Google cortan la descripción a ~160 caracteres y avisan si baja de 25; el título, a ~60.
 // Uso: npm run build && node scripts/auditar-seo.mjs [carpeta dist]   (sale con error si alguna descripción se pasa)
 
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-// Carpeta a revisar: la web española por defecto, o la que se pase (p. ej. apps/global/dist).
-const DIST = process.argv[2] ? join(process.cwd(), process.argv[2]) : new URL("../apps/web/dist", import.meta.url).pathname.replace(/^\/([A-Z]:)/, "$1");
+// Carpeta a revisar: la web por defecto, o la que se pase.
+const DIST = process.argv[2] ? join(process.cwd(), process.argv[2]) : new URL("../apps/global/dist", import.meta.url).pathname.replace(/^\/([A-Z]:)/, "$1");
 const entidades = (s) => s.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
 const largo = (s) => [...s].length;
 

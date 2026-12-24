@@ -2,7 +2,7 @@
 // Un idioma por país; Bélgica usa neerlandés y Austria alemán. Las frases son plantillas completas por idioma.
 
 import type { Idioma } from "./textos";
-import type { ProductoUE } from "../../../web/src/lib/compartido/carburantes-ue";
+import type { ProductoUE } from "../compartido/carburantes-ue";
 
 /**
  * Los países que reciben estas funciones ya llevan la preposición o el caso («in Deutschland», «au Portugal»,

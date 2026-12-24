@@ -4,15 +4,15 @@ import IlusHero from "./IlusHero.astro";
 // diaria y semanal, y comparación con Europa. La usan /precio-gasolina-hoy/, /precio-gasoil-hoy/ y /precio-glp-hoy/.
 import Base from "../layouts/Base.astro";
 import Anuncio from "./Anuncio.astro";
-import CanalTelegram from "../../../web/src/components/CanalTelegram.astro";
+import CanalTelegram from "../compartido/CanalTelegram.astro";
 import TablaEstaciones from "./TablaEstaciones.astro";
 import { esquemaFaq } from "../lib/datos";
-import { fechaMedia } from "../../../web/src/lib/formato";
+import { fechaMedia } from "../compartido/formato";
 import {
   ESTACIONES, FECHA, HORA, PROVINCIAS, PRODUCTOS, HISTORICO, stats, masBaratas, eurL, eurL2, urlProvincia, serieDiaria, ahorroDeposito, type Producto,
 } from "../lib/gasolineras";
-import { graficaLineas } from "../../../web/src/lib/compartido/grafica-svg";
-import { ultimas, ultimo, nombrePais, type ProductoUE } from "../../../web/src/lib/compartido/carburantes-ue";
+import { graficaLineas } from "../compartido/grafica-svg";
+import { ultimas, ultimo, nombrePais, type ProductoUE } from "../compartido/carburantes-ue";
 
 interface Props {
   k: Producto;
