@@ -4,7 +4,7 @@ import { MERCADOS, diasDe, diasConPagina, diaIndexable, zonaIndexable, detalleIn
 import { PAISES_C, CC, urlPrecios, urlCalefaccion, urlEuropa, urlDestino, destinos, hay } from "./carburantes";
 import { ACTUALIZADO } from "../compartido/carburantes-ue";
 import { GUIAS, urlGuia, urlGuias } from "./guias";
-import { MAPAS, tieneMapas, urlMapa, estaciones } from "./mapa";
+import { MAPAS, PAISES_M, mapasDe, urlMapa, estaciones } from "./mapa";
 import { HAY_GASOLINERAS, FECHA as FECHA_ES, PROVINCIAS, MUNICIPIOS, ESTACIONES, urlProvincia, urlMunicipio, urlEstacion, tieneFicha, gemelaPrincipal } from "./gasolineras";
 import { tieneEnergia, tieneMix, mixDe, meses, urlMix, urlNegativos, urlMeses, urlMes } from "./energia";
 import { INDEXAR_FICHAS, municipioIndexable } from "./indexables";
@@ -36,11 +36,9 @@ export function rutasSitemap(): Record<Grupo, Ruta[]> {
     rutas.push([urlPrecios(p), ACTUALIZADO], [urlEuropa(p), ACTUALIZADO]);
     if (hay(CC(p), "calefaccion")) rutas.push([urlCalefaccion(p), ACTUALIZADO]);
     for (const d of destinos(p)) rutas.push([urlDestino(p, d), ACTUALIZADO]);
-    if (tieneMapas(p)) {
-      rutas.push([urlMapa(p), estaciones(MAPAS[0])!.actualizado.slice(0, 10)]);
-      for (const cc of MAPAS.filter((x) => x !== CC(p))) rutas.push([urlMapa(p, cc), estaciones(cc)!.actualizado.slice(0, 10)]);
-    }
   }
+  // Mapas de gasolineras: los de cada país y el de Europa, en cada idioma (también noruego e inglés).
+  if (MAPAS.length) for (const p of PAISES_M) for (const cc of mapasDe(p)) rutas.push([urlMapa(p, cc), (estaciones(cc) ?? estaciones(MAPAS[0]))!.actualizado.slice(0, 10)]);
   // España (en español): portada y páginas con cada gasolinera, que vienen de la web española.
   rutas.push(["/es/", FECHA_ES || undefined]);
   if (HAY_GASOLINERAS) {

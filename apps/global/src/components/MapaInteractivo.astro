@@ -1,0 +1,1704 @@
+---
+// El mapa de gasolineras con su buscador, filtros, listas, rutas y ajustes (la parte que se mueve la pone
+// scripts/mapa.ts). Sirve para el mapa de un país y para el de todos a la vez (cc = "EU").
+import { TEXTOS_M } from "../lib/textos-mapa";
+import { TEXTOS_O } from "../lib/textos-mapa-opciones";
+import { TEXTOS } from "../lib/textos";
+import { MAPAS, EUROPA, GASOLINA, HUSO, LIMITES, LIMITES_EUROPA, LOCALIDADES, FUENTE_MAPA, ORDEN_COMB, enMapa, estaciones, resumen, urlDatos, type Comb } from "../lib/mapa";
+import { nombrePais } from "../compartido/carburantes-ue";
+import type { Pais } from "../lib/datos";
+
+interface Props { p: Pais; cc: string }
+const { p, cc } = Astro.props;
+const T = TEXTOS_M[p.lang]!;
+const A = T.app;
+const O = TEXTOS_O[p.lang];
+const L = TEXTOS[p.lang];
+const europa = cc === EUROPA;
+const sep = p.lang === "fr" ? " : " : ": ";
+const nf = (dec: number) => new Intl.NumberFormat(p.locale, { minimumFractionDigits: dec, maximumFractionDigits: dec });
+
+// Carburantes con datos de verdad (al menos 50 gasolineras); en el de Europa, los que hay en varios países.
+const combs = ORDEN_COMB.filter((k) => (europa ? MAPAS.filter((x) => (resumen(x, k)?.n ?? 0) >= 50).length > 1 : (resumen(cc, k)?.n ?? 0) >= 50));
+const INICIAL: Comb = "diesel";
+const paises = MAPAS.map((x) => ({
+  cc: x,
+  nombre: nombrePais(x, p.locale),
+  datos: urlDatos(x),
+  limites: LIMITES[x],
+  tz: HUSO[x],
+  localidades: LOCALIDADES.includes(x),
+  horarios: !!estaciones(x)!.h?.length,
+  gasolina: GASOLINA[x],
+  medias: Object.fromEntries(ORDEN_COMB.flatMap((k) => (resumen(x, k) ? [[k, Math.round(resumen(x, k)!.media * 1000) / 1000]] : []))),
+}));
+const config = {
+  cc: europa ? null : cc,
+  paises,
+  locale: p.locale,
+  lang: p.lang,
+  limites: europa ? LIMITES_EUROPA : LIMITES[cc],
+  inicial: INICIAL,
+  combustibles: Object.fromEntries(combs.map((k) => [k, T.comb[k]])),
+  nombres: T.comb,
+  t: {
+    vacio: T.vacio, ruta: T.ruta, precioDel: T.precioDel("{f}"), autopista: T.autopista, sinDatos: T.sinDatos, sinUbicacion: T.sinUbicacion,
+    estacion: T.estacion, lugares: T.lugares, estaciones: [T.estaciones(1, "1"), T.estaciones(2, "{n}")], nada: T.nada, gestos: T.gestos, baratasZona: T.baratasZona, cargando: T.cargando,
+    // Las frases con datos van como plantilla ({l}, {n}…): el script las rellena.
+    app: {
+      ...A,
+      cercaDe: A.cercaDe("{l}"),
+      laMasBarata: A.laMasBarata("{n}", "{p}", "{d}"),
+      rutaResumen: A.rutaResumen("{km}", "{n}", "{d}"),
+      km: A.km("{k}"),
+      a: A.a("{d}"),
+      via: A.via("{l}"),
+      desdePrecio: A.desdePrecio("{p}"),
+    },
+  },
+  o: O,
+  fichas: cc === "ES" && p.lang === "es" ? "/es/gasolinera/" : null,
+};
+/** Distancias máximas a la carretera que se ofrecen en «En mi ruta» (km). */
+const DESVIOS = [0.5, 1, 2, 5, 10];
+const kmTexto = (v: number) => `${nf(v % 1 ? 1 : 0).format(v)} km`;
+const configJson = JSON.stringify(config).replace(/</g, "\\u003c");
+const horarios = paises.some((x) => (europa || x.cc === cc) && x.horarios);
+---
+
+<div class="wrap mapa" data-mapa>
+  <div class="mapa__barra">
+    <div class="mapa__buscar" role="search">
+      <label class="visually-hidden" for="mapa-buscar">{T.buscar}</label>
+      <svg class="mapa__lupa" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="5.2" /><path d="m12 12 3.6 3.6" /></svg>
+      <input id="mapa-buscar" type="search" placeholder={T.placeholder} autocomplete="off" role="combobox" aria-expanded="false" aria-controls="mapa-resultados" data-buscar />
+      <ul id="mapa-resultados" class="mapa__resultados" role="listbox" hidden></ul>
+    </div>
+    <button type="button" class="btn btn--small mapa__cerca" data-cerca>
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="4.6" /><path d="M9 1.5v2.8M9 13.7v2.8M1.5 9h2.8M13.7 9h2.8" /></svg>
+      <span>{T.cerca}</span>
+    </button>
+    <button type="button" class="mapa__opcion" data-abrir-filtros aria-haspopup="dialog">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2.5 5h13M5 9h8M7.5 13h3" /></svg>
+      <span>{O.filtros}</span><span class="mapa__cuenta" data-cuenta hidden></span>
+    </button>
+    <button type="button" class="mapa__opcion" data-abrir-ajustes aria-haspopup="dialog">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2.5 5.5h6M13 5.5h2.5M2.5 12.5H5M9.5 12.5h6" /><circle cx="10.8" cy="5.5" r="2.1" /><circle cx="7.2" cy="12.5" r="2.1" /></svg>
+      <span>{O.personalizar}</span>
+    </button>
+    <button type="button" class="mapa__salir" data-salir><span aria-hidden="true">✕</span> {A.cerrar}</button>
+  </div>
+  <div class="mapa__combustibles">
+    <div class="mapa__grupo" role="group" aria-label={T.combustible} data-combustibles>
+      {combs.map((k) => <button type="button" class="mapa__chip" data-comb={k} aria-pressed={k === INICIAL ? "true" : "false"}>{T.comb[k]}</button>)}
+    </div>
+    <div class="mapa__grupo mapa__grupo--rapidos" role="group" aria-label={O.filtros}>
+      {horarios && <button type="button" class="mapa__chip mapa__chip--filtro" data-rapido="abiertas" aria-pressed="false">{O.abiertas}</button>}
+      <button type="button" class="mapa__chip mapa__chip--filtro" data-rapido="sinAutopista" aria-pressed="false">{O.sinAutopista}</button>
+    </div>
+  </div>
+  <div class="mapa__cuerpo">
+    <div class="mapa__lienzo" data-lienzo aria-label={T.titulo(enMapa(p, cc))}>
+      <p class="mapa__estado" data-estado role="status">{T.cargando}</p>
+      <div class="mapa__leyenda" data-leyenda hidden>
+        <span><span class="visually-hidden">{O.barato}: </span><span data-min></span></span><span class="mapa__degradado" aria-hidden="true"></span><span><span class="visually-hidden">{O.caro}: </span><span data-max></span></span>
+      </div>
+      <button type="button" class="mapa__abrir" data-abrir-app><span aria-hidden="true">⤢</span> {A.pantalla}</button>
+    </div>
+    <aside class="mapa__panel" data-panel>
+      <button type="button" class="mapa__asa" data-asa aria-label={A.asa} title={A.asa}><span aria-hidden="true"></span></button>
+      <div class="mapa__pestanas" role="tablist">
+        <button type="button" role="tab" data-modo="baratas" aria-selected="true">{A.pestBaratas}</button>
+        <button type="button" role="tab" data-modo="cerca" aria-selected="false">{A.pestCerca}</button>
+        <button type="button" role="tab" data-modo="ruta" aria-selected="false">{A.pestRuta}</button>
+        <button type="button" role="tab" class="mapa__pest-fav" data-modo="favoritas" aria-selected="false" aria-label={O.favoritas} title={O.favoritas}><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4-5.7-3.2-5.7 3.2 1.2-6.4L2.8 9.5l6.4-.8z" /></svg></button>
+        <button type="button" class="mapa__plegar" data-plegar aria-label={A.ocultar} title={A.ocultar}><span aria-hidden="true">▾</span></button>
+      </div>
+      <form class="mapa__ruta" data-ruta hidden>
+        <label class="mapa__campo">
+          <span>{A.desde}</span>
+          <input id="mapa-origen" type="search" placeholder={A.miUbicacion} autocomplete="off" role="combobox" aria-expanded="false" aria-controls="mapa-origen-op" data-origen />
+          <ul id="mapa-origen-op" class="mapa__resultados" role="listbox" hidden></ul>
+        </label>
+        <label class="mapa__campo" data-campo-parada hidden>
+          <span>{A.por}</span>
+          <input id="mapa-parada" type="search" placeholder={A.paradaPh} autocomplete="off" role="combobox" aria-expanded="false" aria-controls="mapa-parada-op" data-parada />
+          <ul id="mapa-parada-op" class="mapa__resultados" role="listbox" hidden></ul>
+        </label>
+        <label class="mapa__campo">
+          <span>{A.hasta}</span>
+          <input id="mapa-destino" type="search" placeholder={A.destinoPh} autocomplete="off" role="combobox" aria-expanded="false" aria-controls="mapa-destino-op" data-destino required />
+          <ul id="mapa-destino-op" class="mapa__resultados" role="listbox" hidden></ul>
+        </label>
+        <button type="button" class="mapa__anadir" data-anadir-parada>+ {A.anadirParada}</button>
+        <div class="mapa__ruta-botones">
+          <button type="submit" class="btn btn--small">{A.calcular}</button>
+        </div>
+        <div class="mapa__ruta-hecha">
+          <button type="button" class="mapa__editar" data-editar><span aria-hidden="true">✎</span> <span data-trayecto></span></button>
+          <button type="button" class="mapa__quitar" data-quitar aria-label={A.quitar} title={A.quitar}>✕</button>
+        </div>
+      </form>
+      <fieldset class="mapa__desvio" data-desvio hidden>
+        <legend>{A.desvio}</legend>
+        <div class="mapa__desvio-op">
+          {DESVIOS.map((v) => <button type="button" data-km={v} aria-pressed={v === 2 ? "true" : "false"}>{kmTexto(v)}<span class="mapa__desvio-n" data-n></span></button>)}
+          <button type="button" data-km-otra aria-pressed="false" aria-expanded="false">{A.otra}</button>
+        </div>
+        <label class="mapa__desvio-otra" data-km-caja hidden>
+          <span class="visually-hidden">{A.distKm}</span>
+          <input type="text" inputmode="decimal" autocomplete="off" placeholder="3" maxlength="4" data-km-input />
+          <span aria-hidden="true">km</span>
+        </label>
+      </fieldset>
+      <div class="mapa__alternativas" data-alternativas role="group" aria-label={A.elegirRuta} hidden></div>
+      <h2 data-titulo>{T.baratasZona}</h2>
+      <div class="mapa__orden" data-orden="cerca" hidden>
+        <button type="button" data-valor="distancia" aria-pressed="true">{O.porDistancia}</button>
+        <button type="button" data-valor="precio" aria-pressed="false">{A.porPrecio}</button>
+        <button type="button" data-valor="compensa" aria-pressed="false">{O.porCompensa}</button>
+      </div>
+      <div class="mapa__orden" data-orden="ruta" hidden>
+        <button type="button" data-valor="precio" aria-pressed="true">{A.porPrecio}</button>
+        <button type="button" data-valor="paso" aria-pressed="false">{A.porPaso}</button>
+        <button type="button" data-valor="compensa" aria-pressed="false">{O.porCompensa}</button>
+      </div>
+      <p class="mapa__resumen" data-resumen aria-live="polite"></p>
+      <ol data-lista></ol>
+      <button type="button" class="mapa__mas" data-mas hidden>{O.verMas}</button>
+    </aside>
+  </div>
+  <p class="caption">{L.fuente}{sep}{(europa ? MAPAS : [cc]).map((x, i) => <>{i > 0 && " · "}<a href={FUENTE_MAPA[x].url} rel="noopener">{FUENTE_MAPA[x].nombre}</a></>)}. {T.aviso} <span class="mapa__osm"><a href="https://routing.openstreetmap.de/" rel="noopener">OSRM (FOSSGIS)</a> · <a href="https://photon.komoot.io/" rel="noopener">Photon (komoot)</a> · © OpenStreetMap · <a href="https://www.geonames.org/" rel="noopener">GeoNames</a> (CC BY 4.0).</span></p>
+
+  <dialog class="mapa-dialogo" data-filtros aria-labelledby="mapa-filtros-t">
+    <form method="dialog">
+      <header><h2 id="mapa-filtros-t">{O.filtros}</h2><button type="submit" class="mapa-dialogo__x" aria-label={O.listo}>✕</button></header>
+      <div class="mapa-dialogo__cuerpo">
+        {horarios && <label class="mapa-interruptor"><span>{O.abiertas}</span><input type="checkbox" role="switch" data-filtro="abiertas" /></label>}
+        {horarios && <label class="mapa-interruptor"><span>{O.siempre}</span><input type="checkbox" role="switch" data-filtro="siempre" /></label>}
+        <label class="mapa-interruptor"><span>{O.sinAutopista}</span><input type="checkbox" role="switch" data-filtro="sinAutopista" /></label>
+        <label class="mapa-rango"><span>{O.precioMax}</span><output data-max-texto>{O.sinLimite}</output><input type="range" min="0" max="100" value="100" data-max-precio /></label>
+        <fieldset class="mapa-marcas" data-caja-marcas hidden>
+          <legend>{O.marcas}</legend>
+          <input type="search" placeholder={O.buscarMarca} aria-label={O.buscarMarca} autocomplete="off" data-buscar-marca />
+          <div data-marcas></div>
+        </fieldset>
+      </div>
+      <footer><button type="button" class="mapa__opcion" data-quitar-filtros>{O.quitarFiltros}</button><button type="submit" class="btn btn--small" data-ver-n>{O.listo}</button></footer>
+    </form>
+  </dialog>
+
+  <dialog class="mapa-dialogo" data-ajustes aria-labelledby="mapa-ajustes-t">
+    <form method="dialog">
+      <header><h2 id="mapa-ajustes-t">{O.personalizar}</h2><button type="submit" class="mapa-dialogo__x" aria-label={O.listo}>✕</button></header>
+      <div class="mapa-dialogo__cuerpo">
+        <fieldset>
+          <legend>{O.cocheT}</legend>
+          <p class="mapa-nota">{O.cocheNota}</p>
+          <div class="mapa-dos">
+            <label><span>{O.litros}</span><input type="number" inputmode="decimal" min="1" max="2000" step="1" data-ajuste="litros" /></label>
+            <label><span>{O.consumo}</span><input type="number" inputmode="decimal" min="1" max="60" step="0.1" data-ajuste="consumo" /></label>
+          </div>
+        </fieldset>
+        <fieldset data-caja-descuentos hidden>
+          <legend>{O.descT}</legend>
+          <p class="mapa-nota">{O.descNota}</p>
+          <ul class="mapa-descuentos" data-descuentos></ul>
+          <div class="mapa-descuento-nuevo">
+            <label><span>{O.descMarca}</span><select data-desc-marca></select></label>
+            <label><span>{O.descCts}</span><input type="number" inputmode="decimal" min="0.5" max="100" step="0.5" placeholder="5" data-desc-cts /></label>
+            <button type="button" class="mapa__opcion" data-desc-anadir>{O.anadir}</button>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>{O.aspecto}</legend>
+          <div class="mapa-segmentos">
+            {([["positron", O.claro], ["liberty", O.detallado], ["dark", O.oscuro]] as const).map(([v, t]) => <label><input type="radio" name="estilo" value={v} data-ajuste="estilo" /><span>{t}</span></label>)}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>{O.colores}</legend>
+          <div class="mapa-segmentos">
+            {([["pais", O.colPais], ["zona", O.colZona]] as const).map(([v, t]) => <label><input type="radio" name="colores" value={v} data-ajuste="colores" /><span>{t}</span></label>)}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>{O.nav}</legend>
+          <select data-ajuste="nav" aria-label={O.nav}><option value="">{O.navTodas}</option><option value="google">Google Maps</option><option value="apple">Apple Maps</option><option value="waze">Waze</option></select>
+        </fieldset>
+        {!europa && <label class="mapa-interruptor"><span>{O.vecinos}</span><input type="checkbox" role="switch" data-ajuste="vecinos" /></label>}
+        <label class="mapa-interruptor"><span>{O.recordar}</span><input type="checkbox" role="switch" data-ajuste="recordar" /></label>
+        <p class="mapa-nota">{O.privado}</p>
+      </div>
+      <footer><button type="button" class="mapa__opcion" data-restablecer>{O.restablecer}</button><button type="submit" class="btn btn--small">{O.listo}</button></footer>
+    </form>
+  </dialog>
+</div>
+<script type="application/json" id="mapa-config" set:html={configJson} />
+
+<script>
+  import "../scripts/mapa";
+</script>
+
+<style>
+  .mapa {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    scroll-margin-top: 124px; /* que la cabecera fija no tape el buscador */
+  }
+  .mapa__barra {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .mapa__buscar {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .mapa__campo[hidden],
+  .mapa__anadir[hidden] {
+    display: none;
+  }
+  .mapa__anadir {
+    align-self: flex-start;
+    justify-self: start;
+    width: auto;
+    text-align: left;
+    padding: 4px 0;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-brasa);
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+  .mapa__buscar input,
+  .mapa__campo input {
+    width: 100%;
+    font-size: 16px; /* 16 px: así el iPhone no hace zoom al escribir */
+  }
+  .mapa__cerca {
+    flex: none;
+    white-space: nowrap;
+  }
+  .mapa__salir {
+    display: none;
+    flex: none;
+    min-height: 44px;
+    padding: 8px 18px;
+    border: 0;
+    border-radius: var(--radius-pills);
+    background: var(--color-brasa);
+    font: inherit;
+    font-size: 15px;
+    font-weight: var(--font-weight-bold);
+    white-space: nowrap;
+    cursor: pointer;
+    color: #fff;
+  }
+  .mapa__buscar input {
+    text-overflow: ellipsis;
+  }
+  .mapa__resultados {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    margin: 0;
+    padding: 4px;
+    list-style: none;
+    background: var(--color-papel);
+    border: 1px solid var(--color-linea-2);
+    border-radius: var(--radius-cards);
+    box-shadow: 0 8px 24px rgba(74, 32, 10, 0.15);
+    max-height: 320px;
+    overflow-y: auto;
+  }
+  .mapa__resultados :global(li) {
+    padding: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 15px;
+    color: var(--color-tinta);
+  }
+  .mapa__resultados :global(li[aria-selected="true"]),
+  .mapa__resultados :global(li:hover) {
+    background: var(--color-tinte);
+  }
+  .mapa__resultados :global(.cab) {
+    font-size: 12px;
+    color: var(--color-texto-2);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    cursor: default;
+    background: none !important;
+    padding: 6px 10px 2px;
+  }
+  .mapa__resultados :global(small) {
+    color: var(--color-texto-2);
+    white-space: nowrap;
+  }
+  .mapa__combustibles {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .mapa__chip {
+    flex: none;
+    font: inherit;
+    font-size: 14px;
+    padding: 7px 14px;
+    border-radius: var(--radius-pills);
+    border: 1px solid var(--color-linea-2);
+    background: var(--color-papel);
+    color: var(--color-tinta);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .mapa__chip[aria-pressed="true"] {
+    background: var(--color-brasa);
+    border-color: var(--color-brasa);
+    color: #fff;
+  }
+  .mapa__cuerpo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 16px;
+  }
+  .mapa__lienzo {
+    position: relative;
+    height: min(72vh, 640px);
+    min-height: 380px;
+    border-radius: var(--radius-cards);
+    overflow: hidden;
+    background: var(--color-tinte);
+  }
+  .mapa__estado {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 44px;
+    margin: 0 auto;
+    max-width: 360px;
+    padding: 10px 14px;
+    text-align: center;
+    color: var(--color-tinta);
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 10px;
+    box-shadow: 0 4px 16px rgba(74, 32, 10, 0.15);
+    z-index: 3;
+    pointer-events: none;
+  }
+  .mapa__estado[hidden] {
+    display: none;
+  }
+  .mapa__leyenda {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    font-size: 12px;
+    background: rgba(255, 255, 255, 0.92);
+    border-radius: 6px;
+  }
+  .mapa__leyenda[hidden] {
+    display: none;
+  }
+  .mapa__degradado {
+    width: 72px;
+    height: 8px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--color-barato), var(--color-normal), var(--color-caro));
+  }
+  .mapa__abrir {
+    display: none;
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    z-index: 2;
+    font: inherit;
+    font-size: 14px;
+    font-weight: var(--font-weight-bold);
+    padding: 9px 14px;
+    border: 0;
+    border-radius: var(--radius-pills);
+    background: var(--color-brasa);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(74, 32, 10, 0.3);
+    cursor: pointer;
+  }
+
+  /* Panel: pestañas, ruta y lista */
+  .mapa__panel {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    max-height: min(72vh, 640px);
+  }
+  .mapa__pestanas {
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 12px;
+    background: var(--color-tinte);
+    margin-bottom: 10px;
+  }
+  .mapa__pestanas [role="tab"] {
+    flex: 1 1 auto;
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.2;
+    padding: 8px 4px;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    color: var(--color-tinta);
+    cursor: pointer;
+  }
+  .mapa__pestanas [aria-selected="true"] {
+    background: var(--color-papel);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-brasa);
+    box-shadow: 0 1px 4px rgba(74, 32, 10, 0.15);
+  }
+  .mapa__asa {
+    display: none;
+  }
+  .mapa__plegar {
+    display: none;
+    flex: none;
+    width: 34px;
+    border: 0;
+    background: none;
+    font-size: 18px;
+    cursor: pointer;
+    color: var(--color-texto-2);
+  }
+  .mapa__ruta {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .mapa__ruta[hidden] {
+    display: none;
+  }
+  .mapa__campo {
+    position: relative;
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--color-texto-2);
+  }
+  .mapa__campo .mapa__resultados {
+    left: 60px;
+  }
+  .mapa__desvio {
+    flex: none;
+    border: 0;
+    margin: 0 0 10px;
+    padding: 0;
+    min-width: 0;
+  }
+  .mapa__desvio[hidden] {
+    display: none;
+  }
+  .mapa__desvio legend {
+    padding: 0;
+    margin-bottom: 6px;
+    font-size: 13px;
+    color: var(--color-texto-2);
+  }
+  .mapa__desvio-op {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .mapa__desvio-op button {
+    font: inherit;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: var(--radius-pills);
+    border: 1px solid var(--color-linea-2);
+    background: var(--color-papel);
+    color: var(--color-tinta);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease-out, border-color 0.15s ease-out;
+  }
+  .mapa__desvio-op button:hover {
+    border-color: var(--color-brasa);
+  }
+  .mapa__desvio-op button[aria-pressed="true"] {
+    background: var(--color-brasa);
+    border-color: var(--color-brasa);
+    color: #fff;
+  }
+  /* Cuántas gasolineras hay con esa distancia (cuando ya hay ruta) */
+  .mapa__desvio-n:not(:empty) {
+    margin-left: 6px;
+    padding-left: 6px;
+    border-left: 1px solid currentColor;
+    opacity: 0.7;
+    font-size: 13px;
+  }
+  .mapa__desvio-otra {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    font-size: 14px;
+    color: var(--color-texto-2);
+  }
+  .mapa__desvio-otra[hidden] {
+    display: none;
+  }
+  .mapa__desvio-otra input {
+    width: 92px;
+    font-size: 16px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--color-linea-2);
+  }
+  .mapa__ruta-botones {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .mapa__ruta-botones .btn {
+    flex: 1 1 auto;
+  }
+  /* Con la ruta ya calculada, el formulario se queda en una línea («✎ Madrid → Valencia  ✕») para dejar sitio a la lista. */
+  .mapa__ruta-hecha {
+    display: none;
+    gap: 6px;
+  }
+  .mapa__ruta--hecha .mapa__ruta-hecha {
+    display: flex;
+  }
+  .mapa__ruta--hecha .mapa__campo,
+  .mapa__ruta--hecha .mapa__anadir,
+  .mapa__ruta--hecha .mapa__desvio,
+  .mapa__ruta--hecha .mapa__ruta-botones {
+    display: none;
+  }
+  .mapa__editar,
+  .mapa__quitar {
+    font: inherit;
+    font-size: 14px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--color-linea-2);
+    background: var(--color-papel);
+    color: var(--color-tinta);
+    cursor: pointer;
+  }
+  .mapa__editar {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mapa__panel h2 {
+    font-size: 16px;
+    margin-bottom: 6px;
+  }
+  .mapa__orden {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .mapa__orden[hidden] {
+    display: none;
+  }
+  .mapa__orden button {
+    font: inherit;
+    font-size: 13px;
+    padding: 4px 10px;
+    border-radius: var(--radius-pills);
+    border: 1px solid var(--color-linea-2);
+    background: var(--color-papel);
+    color: var(--color-tinta);
+    cursor: pointer;
+  }
+  .mapa__orden [aria-pressed="true"] {
+    border-color: var(--color-brasa);
+    color: var(--color-brasa);
+    font-weight: var(--font-weight-bold);
+  }
+  .mapa__resumen {
+    font-size: 13px;
+    color: var(--color-texto-2);
+    margin: 0 0 8px;
+  }
+  .mapa__resumen:empty {
+    display: none;
+  }
+  .mapa__panel ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 6px;
+    align-content: start;
+    overflow-y: auto;
+    min-height: 0;
+    flex: 1 1 auto;
+    overscroll-behavior: contain;
+  }
+  .mapa__panel :global(ol button) {
+    width: 100%;
+    text-align: left;
+    font: inherit;
+    font-size: 14px;
+    background: var(--color-papel);
+    border: 1px solid var(--color-linea-2);
+    border-radius: 10px;
+    padding: 6px 10px 6px 6px;
+    cursor: pointer;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+  }
+  .mapa__panel :global(ol button.pais) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 12px 14px;
+  }
+  .mapa__panel :global(ol button:hover) {
+    border-color: var(--color-brasa);
+  }
+  .mapa__panel :global(.txt) {
+    display: grid;
+    min-width: 0;
+  }
+  .mapa__panel :global(.nom) {
+    font-weight: var(--font-weight-bold);
+    color: var(--color-tinta);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mapa__panel :global(.tag) {
+    font-style: normal;
+    font-size: 11px;
+    font-weight: var(--font-weight-bold);
+    color: #fff;
+    background: var(--color-brasa);
+    border-radius: 4px;
+    padding: 1px 5px;
+    vertical-align: 1px;
+  }
+  .mapa__panel :global(.donde) {
+    color: var(--color-texto-2);
+    font-size: 12.5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mapa__panel :global(.precio) {
+    font-weight: var(--font-weight-bold);
+    color: var(--color-brasa);
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  .mapa__panel :global(.vacio) {
+    color: var(--color-texto-2);
+    font-size: 14px;
+  }
+
+  /* Insignia de la marca con el aro del color del precio (listas y ventanita) */
+  .mapa :global(.ins) {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--bg);
+    color: var(--fg);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    box-shadow: 0 0 0 3px var(--aro), 0 0 0 4px #fff;
+    margin: 4px;
+  }
+  .mapa :global(.ins--logo) {
+    background: #fff;
+    overflow: hidden;
+  }
+  .mapa :global(.ins--logo img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .mapa :global(.maplibregl-popup-content) {
+    font-family: inherit;
+    font-size: 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    min-width: 210px;
+  }
+  .mapa :global(.maplibregl-popup-close-button) {
+    font-size: 20px;
+    width: 30px;
+    height: 30px;
+  }
+  .mapa :global(.popup__cab) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 18px 6px 0;
+  }
+  .mapa :global(.popup__precios) {
+    margin: 8px 0;
+    padding: 0;
+    list-style: none;
+  }
+  .mapa :global(.popup__precios li) {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .mapa :global(.popup__precios .actual) {
+    font-weight: var(--font-weight-bold);
+    color: var(--color-brasa);
+  }
+  .mapa :global(.popup__pie) {
+    font-size: 12px;
+    color: var(--color-texto-2);
+  }
+  .mapa :global(.popup__acciones) {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+  /* «Cómo llegar» con Google Maps, Apple Maps o Waze: botones grandes para el dedo. */
+  .mapa :global(.popup__navegar) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .mapa :global(.popup__navegar span) {
+    width: 100%;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-texto-2);
+  }
+  .mapa :global(.popup__navegar a) {
+    flex: 1 1 auto;
+    text-align: center;
+    padding: 7px 8px;
+    min-height: 36px;
+    border: 1px solid var(--color-linea-2);
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-brasa);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .mapa :global(.popup__navegar a:hover) {
+    background: var(--color-fondo);
+  }
+  .mapa :global(.popup__parada) {
+    display: block;
+    margin-top: 8px;
+    font-weight: 600;
+  }
+  /* Rutas alternativas: una fila de botones con el tiempo y los kilómetros de cada una. */
+  .mapa__alternativas {
+    flex: none;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 0 8px;
+  }
+  .mapa__alternativas[hidden] {
+    display: none;
+  }
+  .mapa__alternativas {
+    scroll-snap-type: x proximity;
+    padding-bottom: 2px;
+  }
+  .mapa__alternativas :global(button) {
+    flex: 0 0 auto;
+    min-width: 152px;
+    display: grid;
+    gap: 2px;
+    padding: 8px 12px 9px;
+    font: inherit;
+    font-size: 12.5px;
+    text-align: left;
+    color: var(--color-texto-2);
+    background: #fff;
+    border: 1px solid var(--color-linea-2);
+    border-radius: 12px;
+    cursor: pointer;
+    scroll-snap-align: start;
+    transition: border-color 0.15s ease-out, background-color 0.15s ease-out;
+  }
+  .mapa__alternativas :global(.alt__linea) {
+    width: 22px;
+    height: 4px;
+    border-radius: 2px;
+    background: #8a94a6;
+    margin-bottom: 4px;
+  }
+  .mapa__alternativas :global(.alt__tiempo strong) {
+    font-size: 15px;
+    color: var(--color-tinta);
+    font-variant-numeric: tabular-nums;
+  }
+  .mapa__alternativas :global(.alt__tiempo em) {
+    font-style: normal;
+    font-size: 12.5px;
+    color: #b4472b;
+    margin-left: 4px;
+  }
+  .mapa__alternativas :global(.alt__nombre) {
+    color: var(--color-tinta);
+    white-space: nowrap;
+  }
+  .mapa__alternativas :global(.alt__datos) {
+    white-space: nowrap;
+  }
+  .mapa__alternativas :global(button[aria-pressed="true"]) {
+    border-color: #2f6fde;
+    background: #eef3fd;
+    box-shadow: inset 0 0 0 1px #2f6fde;
+  }
+  .mapa__alternativas :global(button[aria-pressed="true"] .alt__linea) {
+    background: #2f6fde;
+  }
+  .mapa__alternativas :global(.alt__buscando) {
+    align-self: center;
+    margin: 0 4px;
+    font-size: 13px;
+    color: var(--color-texto-2);
+    white-space: nowrap;
+  }
+  .mapa :global(.mapa__ctrl-app) {
+    font-size: 18px;
+  }
+  /* El botón «ⓘ» de los créditos es un <summary>: sin la flecha ni el alto de los desplegables de la web. */
+  .mapa :global(.maplibregl-ctrl-attrib-button) {
+    min-height: 0;
+    background-repeat: no-repeat;
+  }
+  .mapa :global(.maplibregl-ctrl-attrib-button::before) {
+    content: none;
+  }
+  .mapa :global(.maplibregl-ctrl-group button) {
+    display: grid;
+    place-items: center;
+    padding: 0;
+  }
+  /* Pantalla completa: el mapa ocupa toda la pantalla, como una aplicación */
+  :global(html.mapa-abierto),
+  :global(html.mapa-abierto body) {
+    overflow: hidden;
+  }
+  /* Sin rebote ni desplazamiento de la página de detrás (iPhone): los gestos son solo para el mapa. */
+  :global(html.mapa-abierto) {
+    overscroll-behavior: none;
+  }
+  .mapa--app .mapa__lienzo {
+    touch-action: none;
+  }
+  .mapa--app {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    max-width: none;
+    width: auto;
+    margin: 0;
+    padding: max(10px, env(safe-area-inset-top)) 12px 0;
+    background: var(--color-papel, #fff);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: 8px;
+    height: 100vh;
+    height: 100dvh;
+    /* Hueco para el anuncio anclado de abajo, si lo hay (scripts/mapa.ts → huecoAnuncio). */
+    bottom: var(--anuncio-abajo, 0px);
+    height: calc(100dvh - var(--anuncio-abajo, 0px));
+  }
+  .mapa--app .mapa__salir {
+    display: block;
+  }
+  .mapa--app > .caption {
+    display: none;
+  }
+  .mapa--app .mapa__cuerpo {
+    min-height: 0;
+  }
+  .mapa--app .mapa__lienzo {
+    height: auto;
+    min-height: 0;
+  }
+  .mapa--app .mapa__panel {
+    max-height: none;
+    min-height: 0;
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+  .mapa--app .mapa__abrir {
+    display: none !important;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  @media (pointer: coarse) {
+    .mapa__chip {
+      min-height: 40px;
+    }
+    .mapa__pestanas [role="tab"] {
+      min-height: 42px;
+    }
+    .mapa__desvio-op button {
+      min-height: 40px;
+    }
+    .mapa__editar,
+    .mapa__quitar,
+    .mapa__orden button {
+      min-height: 40px;
+    }
+    .mapa__anadir {
+      min-height: 40px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mapa__panel,
+    .mapa__desvio-op button,
+    .mapa__alternativas :global(button) {
+      transition: none !important;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .mapa__cuerpo {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .mapa__lienzo {
+      height: 58vh;
+      height: 58svh;
+      min-height: 320px;
+    }
+    .mapa__abrir {
+      display: block;
+    }
+    .mapa__panel {
+      max-height: none;
+    }
+    /* En la página, la lista sigue el desplazamiento normal: con uno propio, el dedo se quedaba atrapado en ella. */
+    .mapa__panel ol {
+      max-height: none;
+      overflow: visible;
+    }
+    /* Ya está el botón «Pantalla completa», con su texto. */
+    .mapa :global(.maplibregl-ctrl-group:has(.mapa__ctrl-app)) {
+      display: none;
+    }
+    .mapa__cerca {
+      padding-inline: 12px;
+    }
+
+    /* En el móvil, a pantalla completa la lista es una hoja que sube desde abajo y se puede plegar. */
+    .mapa--app .mapa__cuerpo {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr) auto;
+      gap: 0;
+      margin: 0 -12px;
+    }
+    .mapa--app .mapa__lienzo {
+      border-radius: 0;
+    }
+    /* La salida, en su propia línea arriba del todo: la hoja de la lista nunca la tapa. */
+    .mapa--app .mapa__barra {
+      flex-wrap: wrap;
+    }
+    .mapa--app .mapa__salir {
+      order: -1;
+      width: 100%;
+    }
+    .mapa--app .mapa__panel {
+      height: 46vh;
+      height: 46dvh;
+      max-height: none;
+      margin-top: -14px;
+      position: relative;
+      z-index: 5;
+      padding: 0 12px max(10px, env(safe-area-inset-bottom));
+      background: var(--color-papel, #fff);
+      border-radius: 18px 18px 0 0;
+      box-shadow: 0 -6px 20px rgba(74, 32, 10, 0.18);
+      transition: height 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    /* Casi a pantalla completa: para escribir la ruta con el teclado abierto o repasar una lista larga. */
+    .mapa--app.mapa--hoja-max .mapa__panel {
+      height: calc(100vh - 168px);
+      height: calc(100dvh - 168px);
+    }
+    .mapa--app.mapa--plegado .mapa__panel {
+      height: auto;
+    }
+    .mapa--arrastrando .mapa__panel {
+      transition: none;
+    }
+    .mapa--app .mapa__asa {
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: calc(100% + 24px);
+      height: 26px;
+      margin: 0 -12px 2px;
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: grab;
+      touch-action: none;
+    }
+    .mapa--app .mapa__asa span {
+      width: 40px;
+      height: 5px;
+      border-radius: 3px;
+      background: var(--color-tinte);
+    }
+    .mapa--app .mapa__asa:focus-visible {
+      outline: none;
+    }
+    .mapa--app .mapa__asa:focus-visible span {
+      background: var(--color-brasa);
+      box-shadow: 0 0 0 3px rgba(74, 32, 10, 0.25);
+    }
+    /* A pantalla completa, toda la hoja se desplaza (no solo la lista): con la ruta, las distancias y las
+       alternativas arriba, la lista se quedaba en dos filas y no se llegaba al final. El asa y las pestañas
+       se quedan fijas arriba, y al final hay margen para que la barra de Safari no tape la última gasolinera. */
+    .mapa--app .mapa__panel {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 88px);
+    }
+    .mapa--app.mapa--plegado .mapa__panel {
+      overflow: hidden;
+      padding-bottom: max(10px, env(safe-area-inset-bottom, 0px));
+    }
+    .mapa--app .mapa__panel ol {
+      max-height: none;
+      overflow: visible;
+      flex: none;
+    }
+    .mapa--app .mapa__asa {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      background: var(--color-papel, #fff);
+    }
+    .mapa--app .mapa__pestanas {
+      position: sticky;
+      top: 26px;
+      z-index: 3;
+      box-shadow: 0 6px 8px -6px rgba(74, 32, 10, 0.25);
+    }
+    /* Avisos («no hemos podido saber dónde estás»…) arriba del mapa: abajo los tapaba la hoja de la lista. */
+    .mapa--app .mapa__estado {
+      top: 12px;
+      bottom: auto;
+      right: 56px;
+    }
+    .mapa--app .mapa__plegar {
+      display: block;
+    }
+    .mapa--plegado .mapa__plegar span {
+      display: inline-block;
+      transform: rotate(180deg);
+    }
+    .mapa--plegado .mapa__panel > :not(.mapa__asa, .mapa__pestanas, h2, .mapa__resumen) {
+      display: none;
+    }
+    .mapa--plegado .mapa__panel h2 {
+      margin: 0;
+    }
+  }
+
+  /* Barra: buscador, «cerca de mí», filtros y ajustes */
+  .mapa__lupa {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-texto-2);
+    pointer-events: none;
+  }
+  .mapa__buscar input {
+    padding-left: 42px;
+    min-height: 48px;
+  }
+  .mapa__barra .btn {
+    min-height: 48px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .mapa__opcion {
+    position: relative;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 14px;
+    font: inherit;
+    font-size: 15px;
+    font-weight: var(--font-weight-medium);
+    color: var(--color-tinta);
+    background: var(--color-papel);
+    border: 1px solid var(--color-linea);
+    border-radius: var(--radius-buttons, 8px);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color 0.15s ease-out, background-color 0.15s ease-out, transform 0.12s ease-out;
+  }
+  .mapa__barra .mapa__opcion {
+    min-height: 48px;
+  }
+  .mapa__opcion:active,
+  .mapa__chip:active {
+    transform: scale(0.97);
+  }
+  @media (hover: hover) {
+    .mapa__opcion:hover,
+    .mapa__chip:hover {
+      border-color: var(--color-brasa);
+    }
+  }
+  .mapa__cuenta {
+    min-width: 20px;
+    padding: 0 6px;
+    border-radius: 10px;
+    background: var(--color-brasa);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: var(--font-weight-bold);
+    line-height: 20px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .mapa__cuenta[hidden] {
+    display: none;
+  }
+  .mapa__grupo {
+    display: flex;
+    gap: 6px;
+    flex: none;
+  }
+  .mapa__grupo--rapidos {
+    padding-left: 10px;
+    margin-left: 4px;
+    border-left: 1px solid var(--color-linea);
+  }
+  .mapa__chip--filtro[aria-pressed="true"] {
+    background: var(--color-tinte);
+    border-color: var(--color-brasa);
+    color: var(--color-brasa);
+    font-weight: var(--font-weight-medium);
+  }
+  .mapa__pestanas .mapa__pest-fav {
+    flex: 0 0 40px;
+    display: grid;
+    place-items: center;
+    color: var(--color-texto-2);
+  }
+  .mapa__pestanas .mapa__pest-fav[aria-selected="true"] {
+    color: var(--color-brasa);
+  }
+  .mapa__orden {
+    flex-wrap: wrap;
+  }
+  .mapa__mas {
+    flex: none;
+    margin-top: 8px;
+    min-height: 40px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: var(--font-weight-medium);
+    color: var(--color-brasa);
+    background: none;
+    border: 1px solid var(--color-linea);
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .mapa__mas[hidden] {
+    display: none;
+  }
+  .mapa__panel :global(.cerrada) {
+    color: var(--color-caro);
+    font-weight: var(--font-weight-medium);
+  }
+  .mapa__panel :global(.vacio button) {
+    display: block;
+    width: auto;
+    margin-top: 10px;
+    padding: 8px 14px;
+    color: var(--color-brasa);
+    font-weight: var(--font-weight-medium);
+  }
+  .mapa__panel :global(ol button:focus-visible) {
+    outline: 2px solid var(--color-brasa);
+    outline-offset: -2px;
+  }
+
+  /* Precio medio de cada país, con el mapa alejado */
+  .mapa :global(.pais-precio) {
+    display: grid;
+    gap: 1px;
+    padding: 7px 12px;
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.25;
+    text-align: center;
+    color: var(--color-tinta);
+    background: #fff;
+    border: 1px solid var(--color-linea);
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(74, 32, 10, 0.18);
+    cursor: pointer;
+  }
+  .mapa :global(.pais-precio strong) {
+    font-size: 16px;
+    color: var(--color-brasa);
+    font-variant-numeric: tabular-nums;
+  }
+  .mapa :global(.pais-precio:focus-visible) {
+    outline: 2px solid var(--color-brasa);
+    outline-offset: 2px;
+  }
+
+  /* Ventanita de cada gasolinera */
+  .mapa :global(.popup__cab strong) {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 15px;
+    line-height: 1.25;
+  }
+  .mapa :global(.popup__icono) {
+    flex: none;
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    color: var(--color-texto-2);
+    background: none;
+    border: 1px solid var(--color-linea-2);
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  .mapa :global(.popup__icono[aria-pressed="true"]) {
+    color: var(--color-brasa);
+    background: var(--color-tinte);
+    border-color: transparent;
+  }
+  .mapa :global(.popup__icono[aria-pressed="false"] path) {
+    fill: none;
+  }
+  .mapa :global(.popup__hora) {
+    margin-top: 4px;
+  }
+  .mapa :global(.popup__hora strong) {
+    color: var(--color-tinta);
+  }
+  .mapa :global(.popup__hora .cerrada) {
+    color: var(--color-caro);
+  }
+  .mapa :global(.popup__ahorro) {
+    margin: 8px 0;
+    padding: 8px 10px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--color-tinta);
+    background: var(--color-tinte);
+    border-radius: 8px;
+  }
+  .mapa :global(.popup__precios s) {
+    margin-right: 6px;
+    font-weight: 400;
+    color: var(--color-texto-2);
+  }
+
+  /* Filtros y ajustes: ventana en el ordenador, hoja que sube desde abajo en el móvil */
+  .mapa-dialogo {
+    width: min(460px, calc(100vw - 32px));
+    max-height: min(720px, calc(100dvh - 48px));
+    margin: auto;
+    padding: 0;
+    color: var(--color-tinta);
+    background: var(--color-papel);
+    border: 0;
+    border-radius: 16px;
+    box-shadow: 0 24px 60px rgba(74, 32, 10, 0.3);
+    overflow: hidden;
+  }
+  .mapa-dialogo[open] {
+    display: flex;
+    animation: dialogo 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .mapa-dialogo::backdrop {
+    background: rgba(36, 22, 15, 0.42);
+  }
+  @keyframes dialogo {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+  .mapa-dialogo form {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+  }
+  .mapa-dialogo header,
+  .mapa-dialogo footer {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px;
+  }
+  .mapa-dialogo header {
+    border-bottom: 1px solid var(--color-linea-2);
+  }
+  .mapa-dialogo footer {
+    border-top: 1px solid var(--color-linea-2);
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .mapa-dialogo footer .btn {
+    flex: 1 1 auto;
+    min-height: 44px;
+  }
+  .mapa-dialogo h2 {
+    font-size: 19px;
+    margin: 0;
+  }
+  .mapa-dialogo__x {
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--color-tinta);
+    font: inherit;
+    font-size: 17px;
+    cursor: pointer;
+  }
+  .mapa-dialogo__cuerpo {
+    display: grid;
+    align-content: start;
+    gap: 18px;
+    padding: 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .mapa-dialogo fieldset {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  .mapa-dialogo fieldset[hidden] {
+    display: none;
+  }
+  .mapa-dialogo legend {
+    padding: 0;
+    margin-bottom: 6px;
+    font-weight: var(--font-weight-bold);
+  }
+  .mapa-nota {
+    margin: 0 0 10px;
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: var(--color-texto-2);
+  }
+  .mapa-dialogo :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select) {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    font: inherit;
+    font-size: 16px;
+    color: var(--color-tinta);
+    background: var(--color-papel);
+    border: 1px solid var(--color-linea);
+    border-radius: 8px;
+  }
+  .mapa-interruptor {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 32px;
+    cursor: pointer;
+  }
+  .mapa-interruptor input {
+    appearance: none;
+    flex: none;
+    position: relative;
+    width: 46px;
+    height: 28px;
+    margin: 0;
+    border-radius: 14px;
+    background: #a89c8f;
+    cursor: pointer;
+    transition: background-color 0.16s ease-out;
+  }
+  .mapa-interruptor input::after {
+    content: "";
+    position: absolute;
+    left: 3px;
+    top: 3px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .mapa-interruptor input:checked {
+    background: var(--color-brasa);
+  }
+  .mapa-interruptor input:checked::after {
+    transform: translateX(18px);
+  }
+  .mapa-interruptor input:focus-visible {
+    outline: 2px solid var(--color-brasa);
+    outline-offset: 2px;
+  }
+  .mapa-rango {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 12px;
+  }
+  .mapa-rango output {
+    font-weight: var(--font-weight-bold);
+    color: var(--color-brasa);
+    font-variant-numeric: tabular-nums;
+  }
+  .mapa-rango input {
+    grid-column: 1 / -1;
+    width: 100%;
+    height: 28px;
+    accent-color: var(--color-brasa);
+  }
+  .mapa-marcas :global(label) {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    cursor: pointer;
+  }
+  .mapa-marcas :global(label .n) {
+    margin-left: auto;
+    font-size: 13px;
+    color: var(--color-texto-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .mapa-marcas :global(input[type="checkbox"]) {
+    width: 20px;
+    height: 20px;
+    margin: 0 4px 0 0;
+    accent-color: var(--color-brasa);
+  }
+  .mapa-marcas > div {
+    margin-top: 8px;
+  }
+  .mapa-dos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    align-items: end;
+  }
+  .mapa-dos label,
+  .mapa-descuento-nuevo label {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    font-size: 14px;
+    color: var(--color-texto-2);
+  }
+  .mapa-descuento-nuevo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 84px auto;
+    gap: 8px;
+    align-items: end;
+  }
+  .mapa-descuentos {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .mapa-descuentos :global(li) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 0;
+  }
+  .mapa-descuentos :global(li strong) {
+    margin-left: auto;
+    color: var(--color-brasa);
+    white-space: nowrap;
+  }
+  .mapa-descuentos :global(button) {
+    width: 40px;
+    height: 40px;
+    border: 0;
+    background: none;
+    color: var(--color-texto-2);
+    font: inherit;
+    cursor: pointer;
+  }
+  .mapa-segmentos {
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 12px;
+    background: var(--color-panel);
+  }
+  .mapa-segmentos label {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    cursor: pointer;
+  }
+  .mapa-segmentos input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  .mapa-segmentos span {
+    display: grid;
+    place-items: center;
+    min-height: 40px;
+    padding: 4px 6px;
+    font-size: 14px;
+    line-height: 1.2;
+    text-align: center;
+    border-radius: 9px;
+    overflow-wrap: anywhere;
+  }
+  .mapa-segmentos input:checked + span {
+    background: var(--color-papel);
+    color: var(--color-brasa);
+    font-weight: var(--font-weight-bold);
+    box-shadow: 0 1px 4px rgba(74, 32, 10, 0.15);
+  }
+  .mapa-segmentos input:focus-visible + span {
+    outline: 2px solid var(--color-brasa);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mapa-dialogo[open] {
+      animation: none;
+    }
+    .mapa__opcion,
+    .mapa-interruptor input,
+    .mapa-interruptor input::after {
+      transition: none;
+    }
+  }
+  @media (max-width: 1100px) {
+    /* Entre el móvil y el escritorio no caben los textos de los cuatro botones. */
+    .mapa__barra .mapa__opcion {
+      padding-inline: 12px;
+    }
+  }
+  @media (max-width: 860px) {
+    .mapa__barra {
+      flex-wrap: wrap;
+    }
+    .mapa:not(.mapa--app) .mapa__buscar {
+      flex: 1 1 100%;
+    }
+    .mapa:not(.mapa--app) .mapa__barra :is(.btn, .mapa__opcion) {
+      flex: 1 1 auto;
+      justify-content: center;
+      min-height: 46px;
+      padding-inline: 10px;
+      font-size: 14.5px;
+    }
+    .mapa__combustibles {
+      margin-inline: -16px;
+      padding-inline: 16px;
+    }
+    .mapa-dialogo {
+      width: 100%;
+      max-width: none;
+      max-height: 88dvh;
+      margin: auto 0 0;
+      border-radius: 18px 18px 0 0;
+    }
+    @media (max-width: 480px) {
+      .mapa:not(.mapa--app) .mapa__opcion svg {
+        display: none;
+      }
+    }
+    /* A pantalla completa: arriba, cerrar, filtros y ajustes en una sola línea. */
+    .mapa--app .mapa__barra .mapa__salir {
+      flex: 1 1 0;
+      width: auto;
+    }
+    .mapa--app .mapa__barra .mapa__opcion {
+      order: -1;
+      flex: 0 0 auto;
+    }
+    .mapa--app .mapa__opcion > span:not(.mapa__cuenta) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .mapa--app .mapa__cerca > span {
+      display: none;
+    }
+    .mapa--app .mapa__combustibles {
+      margin-inline: -12px;
+      padding-inline: 12px;
+    }
+  }
+</style>

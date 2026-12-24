@@ -39,6 +39,8 @@ export default {
       ctx.waitUntil(atender(e, update).catch(() => {}));
       return new Response("ok");
     }
+    // La parte en inglés tiene su portada en la raíz.
+    if (url.pathname === "/en" || url.pathname === "/en/") return Response.redirect(new URL("/", url).href, 301);
     const viva = await paginaViva(request, url, env);
     if (viva) return viva;
     const m = url.pathname.match(DIA_CADUCADO);

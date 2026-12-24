@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 // @ts-expect-error módulo .mjs sin tipos
-import { capitalizar, municipioEs, csvMimit, italia, portugal, francia, espana } from "../estaciones-global.mjs";
+import { capitalizar, municipioEs, csvMimit, italia, portugal, francia, espana, sinErratas } from "../estaciones-global.mjs";
 
 const hoy = new Date("2026-10-27T12:00:00Z");
 
@@ -11,6 +11,12 @@ describe("Gasolineras para los mapas", () => {
     expect(capitalizar("CTRA. N-332 KM 45")).toBe("Ctra. N-332 KM 45");
     expect(capitalizar("RUE D'ALSACE")).toBe("Rue d'Alsace");
     expect(capitalizar("Boulevard Carnot")).toBe("Boulevard Carnot");
+  });
+
+  it("quita las erratas sin tocar las zonas con menos impuestos", () => {
+    const f = (p: number | null) => [45, 9, "", "", "", "", [p], "2026-12-24", 0];
+    const e = [f(1.198), f(1.578), f(3.9), f(null), ...Array.from({ length: 60 }, () => f(2.129))];
+    expect(sinErratas(["diesel"], e).slice(0, 5).map((x: ReturnType<typeof f>) => (x[6] as (number | null)[])[0])).toEqual([null, 1.578, null, null, 2.129]);
   });
 
   it("pone delante el artículo de los municipios españoles", () => {

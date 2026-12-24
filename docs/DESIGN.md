@@ -38,3 +38,14 @@ Todos salen de `lib/anuncios-html.mjs` y `components/Anuncio.astro`.
 - Siempre en su panel gris cálido y con la etiqueta en el idioma de la página.
 - Si Google no tiene anuncio o hay un bloqueador, el hueco desaparece.
 - En local se ven huecos de muestra del mismo tamaño, nunca anuncios reales. `PREVIEW_ANUNCIOS=1 npm run build` hace lo mismo en la web construida.
+
+## Mapa de gasolineras
+
+- **El mapa manda.** Cabecera de dos líneas como mucho (título y hora de los datos); la explicación, las cifras y las preguntas van debajo.
+- **Orden de los controles:** buscador, «Cerca de mí» (único botón lleno), Filtros y Personalizar; debajo, los carburantes (el gasóleo primero) y, tras una raya, los filtros rápidos.
+- **Filtros y ajustes** se abren en un `<dialog>`: ventana centrada en el ordenador, hoja que sube desde abajo en el móvil. Lo elegido se aplica al momento; el botón de abajo solo cierra.
+- **Cuatro listas** en pestañas: más baratas, más cercanas, en mi ruta y favoritas (★).
+- **Colores:** cada gasolinera se compara con las de su país; con una ruta, con las de la ruta. Se puede cambiar a «lo que se ve».
+- **Pantalla completa:** solo se entra con su botón y siempre hay uno visible para cerrarla. Escape cierra antes la ventana de filtros o ajustes.
+- **Privacidad:** coche, descuentos, favoritas y última vista se guardan solo en el navegador (`scripts/mapa/preferencias.ts`).
+- **Países:** `cc = "EU"` es el mapa con todos. Las gasolineras de cada país se descargan al acercarse, al cruzarlo una ruta o al tocar su etiqueta. Para añadir uno: sus datos en `scripts/estaciones-global.mjs`, `LIMITES`, `HUSO`, `GASOLINA` y `FUENTE_MAPA` en `lib/mapa.ts` y su contorno en `scripts/mapa/paises.ts`.

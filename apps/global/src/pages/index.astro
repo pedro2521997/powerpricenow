@@ -11,6 +11,7 @@ import { MERCADOS, info, hoyDe, alternativas, urlManana } from "../lib/datos";
 import { bandera, TEXTOS_V } from "../lib/textos-visual";
 import { TEXTOS } from "../lib/textos";
 import { valor } from "../lib/bloque";
+import { INGLES, urlMapa } from "../lib/mapa";
 import { PAISES_C, textosC, urlPrecios, litro, CC } from "../lib/carburantes";
 import { ultimo } from "../compartido/carburantes-ue";
 
@@ -40,6 +41,7 @@ const dato = (lang: string, etiqueta: string, v: string) => `${etiqueta}${lang =
       <span class="eyebrow">{SITIO.nombre}</span>
       <h1>Fuel and electricity prices in Europe today</h1>
       <p class="lead">Diesel and petrol prices in each country, and the electricity price hour by hour, with the cheapest hours to run the washing machine or charge the car. In each country's own language and currency.</p>
+      <div class="btn-row"><a class="btn btn--ambar" href={urlMapa(INGLES)}>Open the petrol station map</a></div>
       <IlusHero tipo="carburantes" lang="en" />
     </div>
   </section>

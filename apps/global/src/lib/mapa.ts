@@ -2,10 +2,11 @@
 // descarga scripts/estaciones-global.mjs), URLs, y las cifras que se ven sin JavaScript (medias, las más baratas…).
 
 import { leerJson } from "./ficheros";
-import { PAISES_C, CC, slugTexto } from "./carburantes";
+import { PAISES_C, CC, slugTexto, en } from "./carburantes";
 import { nombrePais } from "../compartido/carburantes-ue";
 import { TEXTOS_M } from "./textos-mapa";
-import { absoluta, type Pais } from "./datos";
+import { PAISES, absoluta, type Pais } from "./datos";
+import type { Idioma } from "./textos";
 
 export type Comb = "g95" | "e10" | "g98" | "diesel" | "dieselPremium" | "glp" | "e85" | "gnc";
 /**
@@ -13,7 +14,8 @@ export type Comb = "g95" | "e10" | "g98" | "diesel" | "dieselPremium" | "glp" | 
  * y en Portugal, además, [distrito, concelho].
  */
 export type Fila = [number, number, string, string, string, string, (number | null)[], string, 0 | 1, string?, string?, string?];
-export interface Estaciones { cc: string; actualizado: string; combustibles: Comb[]; e: Fila[] }
+/** `h` y `hi`: horarios distintos y cuál es el de cada gasolinera (lib/horarios.mjs); solo España y Francia. */
+export interface Estaciones { cc: string; actualizado: string; combustibles: Comb[]; e: Fila[]; h?: string[]; hi?: number[] }
 
 const datos = new Map<string, Estaciones | null>();
 export function estaciones(cc: string): Estaciones | null {
@@ -32,6 +34,16 @@ export const LIMITES: Record<string, [number, number, number, number]> = {
   IT: [6.6, 36.6, 18.6, 47.1],
   PT: [-9.6, 36.9, -6.1, 42.2],
 };
+/** Hora local de cada país con mapa (para saber si una gasolinera está abierta). */
+export const HUSO: Record<string, string> = { FR: "Europe/Paris", ES: "Europe/Madrid", IT: "Europe/Rome", PT: "Europe/Lisbon" };
+/** Países con el buscador de todos sus pueblos (public/localidades/<cc>.json). */
+export const LOCALIDADES = ["FR", "ES", "PT"];
+/** El mapa con todos los países a la vez. */
+export const EUROPA = "EU";
+/** Encuadre de ese mapa: de Portugal a Italia. */
+export const LIMITES_EUROPA: [number, number, number, number] = [-12.2, 35.6, 18.6, 51.2];
+/** Orden de los carburantes en los botones: primero el gasóleo. */
+export const ORDEN_COMB: Comb[] = ["diesel", "g95", "e10", "g98", "dieselPremium", "glp", "e85", "gnc"];
 /** Organismo que publica los datos (nombre oficial, igual en todos los idiomas) y su web. */
 export const FUENTE_MAPA: Record<string, { nombre: string; url: string }> = {
   FR: { nombre: "prix-carburants.gouv.fr", url: "https://www.prix-carburants.gouv.fr/" },
@@ -40,17 +52,37 @@ export const FUENTE_MAPA: Record<string, { nombre: string; url: string }> = {
   PT: { nombre: "DGEG – Preços dos Combustíveis Online", url: "https://precoscombustiveis.dgeg.gov.pt/" },
 };
 
-export const tieneMapas = (p: Pais) => !!TEXTOS_M[p.lang] && MAPAS.length > 0;
+/** Inglés: no es un país de la web, pero tiene sus mapas (/en/fuel-price-map/) para quien viaja o vive fuera. */
+export const INGLES: Pais = { cc: "en", lang: "en", locale: "en-GB", nombre: "Europe", nombreEn: "Europe", tz: "Europe/Brussels", moneda: "EUR", unidad: "€/kWh", factor: 0.001, decimales: 4, zonas: [] };
+/** Secciones con mapas: las que tienen carburantes, Noruega y la inglesa. */
+export const PAISES_M = [...PAISES_C, ...PAISES.filter((p) => p.cc === "no"), INGLES].filter((p) => TEXTOS_M[p.lang]);
+export const tieneMapas = (p: Pais) => PAISES_M.includes(p) && MAPAS.length > 0;
 export const mapaPropio = (p: Pais) => MAPAS.includes(CC(p));
-/** /fr/carte-stations-service/ (mapa del propio país o índice) y /de/tankstellen-karte/frankreich/. */
+
+const EN_EUROPA: Record<Idioma, [string, string]> = {
+  es: ["Europa", "en Europa"], de: ["Europa", "in Europa"], fr: ["Europe", "en Europe"], it: ["Europa", "in Europa"], nl: ["Europa", "in Europa"], pt: ["Europa", "na Europa"],
+  sv: ["Europa", "i Europa"], da: ["Europa", "i Europa"], no: ["Europa", "i Europa"], fi: ["Eurooppa", "Euroopassa"], en: ["Europe", "in Europe"],
+};
+/** Nombre de un mapa («Spanien», «Europa») y con preposición («in Spanien», «in Europa»). */
+export const nombreMapa = (p: Pais, cc: string) => (cc === EUROPA ? EN_EUROPA[p.lang][0] : nombrePais(cc, p.locale));
+export const enMapa = (p: Pais, cc: string) => (cc === EUROPA ? EN_EUROPA[p.lang][1] : en(p, cc));
+
+/** Mapa principal de una sección: el de su país o, si no tiene, el de Europa. */
+export const mapaPrincipal = (p: Pais) => (mapaPropio(p) ? CC(p) : EUROPA);
+/** Todos los mapas de una sección, el principal primero. */
+export const mapasDe = (p: Pais) => [mapaPrincipal(p), ...[...MAPAS, EUROPA].filter((cc) => cc !== mapaPrincipal(p))];
+/** /fr/carte-stations-service/ (mapa principal) y /de/tankstellen-karte/frankreich/. */
 export function urlMapa(p: Pais, cc?: string): string {
   const base = `/${p.cc}/${TEXTOS_M[p.lang]!.slug}/`;
-  return !cc || cc === CC(p) ? base : `${base}${slugTexto(nombrePais(cc, p.locale))}/`;
+  return !cc || cc === mapaPrincipal(p) ? base : `${base}${slugTexto(nombreMapa(p, cc))}/`;
 }
 export const urlDatos = (cc: string) => `/data/gasolineras/${cc.toLowerCase()}.json`;
 
 /** hreflang: el mapa de un país en todos los idiomas de la web. */
-export const alternativasMapa = (cc: string) => PAISES_C.filter((p) => TEXTOS_M[p.lang]).map((p) => ({ lang: p.locale, href: absoluta(urlMapa(p, cc)) }));
+export const alternativasMapa = (cc: string): { lang: string; href: string }[] => [
+  ...PAISES_M.map((p) => ({ lang: p === INGLES ? "en" : p.locale, href: absoluta(urlMapa(p, cc)) })),
+  { lang: "x-default", href: absoluta(urlMapa(INGLES, cc)) },
+];
 
 /**
  * Para medias y listas solo cuenta el territorio continental: en Canarias, Ceuta, Melilla, Baleares, Córcega, la

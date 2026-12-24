@@ -9,6 +9,8 @@
 // «ficha» solo en España: la parte final de la URL de su página (/es/gasolinera/<ficha>/).
 // Portugal añade detrás [ficha vacía, distrito, concelho], para sus páginas por distrito y concelho.
 // Los precios van en €/l en el mismo orden que «combustibles» (null si la gasolinera no lo vende).
+// España y Francia llevan además los horarios (apps/global/src/lib/horarios.mjs): «h», la lista de horarios
+// distintos, y «hi», cuál es el de cada gasolinera (-1 si no se sabe).
 //
 // Uso: node scripts/estaciones-global.mjs [FR ES IT PT]
 
@@ -16,6 +18,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { rotuloVacio, slugFicha } from "../apps/global/src/lib/fichas.mjs";
+import { empaquetar, horarioEs, horarioFr } from "../apps/global/src/lib/horarios.mjs";
 
 const DIR = new URL("../data/estaciones/", import.meta.url);
 const ES = new URL("../data/carburantes/estaciones.json", import.meta.url);
@@ -79,10 +82,24 @@ const haceDias = (iso, hoy = new Date()) => (hoy.getTime() - new Date(iso).getTi
 
 const FR = { g95: "sp95", e10: "e10", g98: "sp98", diesel: "gazole", glp: "gplc", e85: "e85" };
 
+/** Convierte cada registro en fila y, a la vez, guarda su horario (las descartadas no cuentan). */
+function conHorarios(lista, aFila, aHorario) {
+  const e = [];
+  const horarios = [];
+  for (const s of lista) {
+    const f = aFila(s);
+    if (!f) continue;
+    e.push(f);
+    horarios.push(aHorario(s));
+  }
+  return { e, ...empaquetar(horarios) };
+}
+
 export function francia(lista, hoy = new Date()) {
   const combustibles = Object.keys(FR);
-  const e = lista
-    .map((s) => {
+  const r = conHorarios(
+    lista,
+    (s) => {
       const precios = {};
       let fecha = "";
       for (const [k, c] of Object.entries(FR)) {
@@ -92,9 +109,10 @@ export function francia(lista, hoy = new Date()) {
         if (maj.slice(0, 10) > fecha) fecha = maj.slice(0, 10);
       }
       return fila({ lat: s.geom?.lat, lon: s.geom?.lon, nombre: "", dir: s.adresse, ciudad: s.ville, cp: s.cp, precios, fecha, autopista: s.pop === "A" }, combustibles);
-    })
-    .filter(Boolean);
-  return { combustibles, e };
+    },
+    (s) => horarioFr(s.horaires),
+  );
+  return { combustibles, ...r };
 }
 
 async function descargarFrancia() {
@@ -117,10 +135,12 @@ export function municipioEs(s) {
 const rotuloEs = (s) => (rotuloVacio(s) ? "" : capitalizar(s));
 
 export function espana(j) {
-  const e = j.estaciones
-    .map((s) => fila({ lat: s.lat, lon: s.lon, nombre: rotuloEs(s.rotulo), dir: s.dir, ciudad: municipioEs(s.mun), cp: s.cp, precios: s.p, fecha: j.fecha, ficha: slugFicha(s.rotulo, s.mun, s.id) }, ES_C))
-    .filter(Boolean);
-  return { combustibles: ES_C, e };
+  const r = conHorarios(
+    j.estaciones,
+    (s) => fila({ lat: s.lat, lon: s.lon, nombre: rotuloEs(s.rotulo), dir: s.dir, ciudad: municipioEs(s.mun), cp: s.cp, precios: s.p, fecha: j.fecha, ficha: slugFicha(s.rotulo, s.mun, s.id) }, ES_C),
+    (s) => horarioEs(s.horario),
+  );
+  return { combustibles: ES_C, ...r };
 }
 
 async function leerEspana() {
@@ -241,6 +261,20 @@ const PAISES = { FR: descargarFrancia, ES: leerEspana, IT: descargarItalia, PT: 
 /** Si salen muchas menos gasolineras de lo normal, algo ha fallado: mejor quedarse con la copia anterior. */
 const MINIMO = { FR: 7000, ES: 8000, IT: 15000, PT: 2000 };
 
+/**
+ * Quita los precios que solo pueden ser erratas de la gasolinera: menos del 62 % o más del 170 % de la mediana del país
+ * (en Italia, un gasóleo a 1,198 € con la mediana en 2,129 €). Las zonas sin impuestos quedan dentro: Livigno está en el
+ * 75 % y Canarias, en el 78 %. Las gasolineras no cambian de sitio: `hi` va por posición.
+ */
+export function sinErratas(combustibles, e) {
+  const medianas = combustibles.map((_, j) => {
+    const v = e.map((f) => f[6][j]).filter((x) => x != null).sort((a, b) => a - b);
+    return v.length >= 50 ? v[v.length >> 1] : null;
+  });
+  for (const f of e) f[6] = f[6].map((x, j) => (x != null && medianas[j] && (x < 0.62 * medianas[j] || x > 1.7 * medianas[j]) ? null : x));
+  return e;
+}
+
 async function main() {
   const pedidos = process.argv.slice(2).map((x) => x.toUpperCase());
   const lista = pedidos.length ? pedidos : Object.keys(PAISES);
@@ -248,9 +282,9 @@ async function main() {
   let fallos = 0;
   for (const cc of lista) {
     try {
-      const { combustibles, e } = await PAISES[cc]();
+      const { combustibles, e, h, hi } = await PAISES[cc]();
       if (e.length < MINIMO[cc]) throw new Error(`solo ${e.length} gasolineras`);
-      writeFileSync(new URL(`${cc}.json`, DIR), JSON.stringify({ cc, actualizado: new Date().toISOString(), combustibles, e }));
+      writeFileSync(new URL(`${cc}.json`, DIR), JSON.stringify({ cc, actualizado: new Date().toISOString(), combustibles, e: sinErratas(combustibles, e), ...(h?.length ? { h, hi } : {}) }));
       console.log(`${cc}: ${e.length} gasolineras`);
     } catch (err) {
       fallos++;

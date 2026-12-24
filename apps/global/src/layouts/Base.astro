@@ -11,7 +11,7 @@ import { PAISES_CON_DATOS } from "../lib/datos";
 import { PAISES_C, textosC, urlPrecios, urlEuropa, en, CC } from "../lib/carburantes";
 import { GUIAS, urlGuias, TITULO_GUIAS } from "../lib/guias";
 import { PAISES, MERCADOS, absoluta } from "../lib/datos";
-import { tieneMapas, urlMapa } from "../lib/mapa";
+import { INGLES, tieneMapas, urlMapa } from "../lib/mapa";
 import { TEXTOS_M } from "../lib/textos-mapa";
 import { zonasDe, urlZonas } from "../lib/zonas";
 import { TEXTOS, type Idioma } from "../lib/textos";
@@ -57,15 +57,24 @@ const sec = PAISES.find((p) => ruta.startsWith(`/${p.cc}/`));
 const Ls = sec ? TEXTOS[sec.lang] : L;
 // Alemania y Austria (o Países Bajos y Bélgica) comparten idioma y muchas páginas (Europa, mapas, guías):
 // el título lleva el país para que /at/… y /de/… no tengan el mismo. Si ya lo nombra, no se repite.
-const conPais = sec && PAISES.some((x) => x !== sec && x.lang === sec.lang && x.zonas.length) && !titulo.includes(sec.nombre) ? `${titulo} · ${sec.nombre}` : titulo;
+// Donde el nombre no cabe (Google corta hacia los 70 caracteres), van las siglas.
+const compartido = sec && PAISES.some((x) => x !== sec && x.lang === sec.lang && x.zonas.length);
+const siglas = sec?.cc.toUpperCase();
+const conPais = !compartido || titulo.includes(sec.nombre) ? titulo : [`${titulo} · ${sec.nombre}`, `${titulo} · ${siglas}`].find((x) => x.length <= 70) ?? titulo;
 const conMarca = `${conPais} | ${SITIO.nombre}`;
 const tituloCompleto = conMarca.length > 62 ? conPais : conMarca;
-const descripcionPais = conPais !== titulo && !descripcion.includes(sec!.nombre) ? `${sec!.nombre}: ${descripcion}` : descripcion;
+const descripcionPais = conPais === titulo || descripcion.includes(sec!.nombre) ? descripcion : [`${sec!.nombre}: ${descripcion}`, `${siglas}: ${descripcion}`].find((x) => x.length <= 160) ?? descripcion;
 const guiaCc = sec ? GUIAS.find((g) => g.lang === sec.lang)?.cc : undefined;
 const tieneLuz = sec && MERCADOS.some((m) => m.pais.cc === sec.cc && m.principal);
 // «externo»: la luz de España está en ComparadorTarifaLuz.es; se abre en otra pestaña y lleva su símbolo.
+// La parte en inglés no es de ningún país: portada con los precios de todos y los mapas de gasolineras.
 const menu: { href: string; t: string; activo: boolean; externo?: boolean }[] = !sec
-  ? []
+  ? lang === "en"
+    ? [
+        { href: "/", t: "Prices by country", activo: ruta === "/" },
+        { href: urlMapa(INGLES), t: TEXTOS_M.en!.boton, activo: ruta.startsWith(urlMapa(INGLES)) },
+      ]
+    : []
   : [
       ...(tieneLuz ? [{ href: `/${sec.cc}/`, t: Ls.precio, activo: false }] : []),
       ...(PAISES_C.includes(sec) ? [{ href: urlPrecios(sec), t: Ls.carburantes, activo: ruta.startsWith(urlPrecios(sec)) || ruta.includes("/gasolineras-baratas/") || (!!zonasDe(sec) && ruta.startsWith(urlZonas(zonasDe(sec)!))) || /\/precio-(gasoil|glp)-hoy\//.test(ruta) || ruta.startsWith(`/${sec.cc}/${textosC(sec).slugCalefaccion}/`) }] : []),
@@ -128,6 +137,7 @@ const paisesMenu = PAISES.filter((p) => PAISES_CON_DATOS.includes(p) || p.cc ===
         <details class="g-selector">
           <summary aria-label="Country / language"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="6.5" /><path d="M1.5 8h13M8 1.5c4 4 4 9 0 13M8 1.5c-4 4-4 9 0 13" /></svg> {sec ? sec.cc.toUpperCase() : "EN"} <span aria-hidden="true" class="g-flecha">▾</span></summary>
           <ul>
+            <li><a href="/" hreflang="en" lang="en" aria-current={!sec && lang === "en" ? "page" : undefined}><span class="g-cc">EN</span> English</a></li>
             {paisesMenu.map((p) => (
               <li>
                 <a href={`/${p.cc}/`} hreflang={p.locale} lang={p.lang === "no" ? "nb" : p.lang} aria-current={sec === p ? "page" : undefined}>
@@ -140,7 +150,7 @@ const paisesMenu = PAISES.filter((p) => PAISES_CON_DATOS.includes(p) || p.cc ===
       </div>
       {
         menu.length > 0 && (
-          <nav class="g-menu" aria-label={sec?.nombre}>
+          <nav class="g-menu" aria-label={sec?.nombre ?? SITIO.nombre}>
             <div class="wrap g-menu__in">
               {menu.map((x) => (
                 x.externo ? (
@@ -182,6 +192,7 @@ const paisesMenu = PAISES.filter((p) => PAISES_CON_DATOS.includes(p) || p.cc ===
           <div>
             <p class="pie__titulo">{L.carburantes}</p>
             <ul>
+              <li><a href={urlMapa(sec && tieneMapas(sec) ? sec : INGLES)} hreflang={sec && tieneMapas(sec) ? sec.locale : "en"}>{TEXTOS_M[sec && tieneMapas(sec) ? sec.lang : "en"]!.boton}</a></li>
               {PAISES_C.map((p) => <li><a href={urlPrecios(p)} hreflang={p.locale}>{textosC(p).tituloPais(en(p, CC(p)))}</a></li>)}
             </ul>
           </div>

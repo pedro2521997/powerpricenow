@@ -10,6 +10,8 @@ import BloquePrevision from "./BloquePrevision.astro";
 import { tieneEnergia, tieneMix, textosE, previsionDe, urlMix, urlNegativos, urlMeses, meses } from "../lib/energia";
 import { guiasDe, urlGuia, TITULO_GUIAS } from "../lib/guias";
 import { PAISES_C, textosC, urlPrecios, urlCalefaccion, en, hay, CC } from "../lib/carburantes";
+import { tieneMapas, urlMapa } from "../lib/mapa";
+import { TEXTOS_M } from "../lib/textos-mapa";
 import { TEXTOS } from "../lib/textos";
 import { bloque, noPublicado, valor, fechaLocal, sumarDias } from "../lib/bloque";
 import {
@@ -65,6 +67,7 @@ const datosCliente = JSON.stringify({ zona: m.zona.id, tz: m.pais.tz, modo: pag,
         <a class="btn btn--ghost btn--small" href={urlManana(m)} aria-current={pag === "manana" ? "page" : undefined}>{L.manana[0].toUpperCase() + L.manana.slice(1)}</a>
         {pag === "fecha" && fechas.has(sumarDias(fecha, -1)) && <a class="btn btn--ghost btn--small" href={urlFecha(m, sumarDias(fecha, -1))}>← {corta(sumarDias(fecha, -1))}</a>}
         {pag === "fecha" && fechas.has(sumarDias(fecha, 1)) && <a class="btn btn--ghost btn--small" href={urlFecha(m, sumarDias(fecha, 1))}>{corta(sumarDias(fecha, 1))} →</a>}
+        {tieneMapas(m.pais) && <a class="btn btn--ghost btn--small" href={urlMapa(m.pais)}>{TEXTOS_M[m.pais.lang]!.boton}</a>}
         {PAISES_C.includes(m.pais) && <a class="btn btn--ghost btn--small" href={urlPrecios(m.pais)}>{L.carburantes}</a>}
         {PAISES_C.includes(m.pais) && hay(CC(m.pais), "calefaccion") && <a class="btn btn--ghost btn--small" href={urlCalefaccion(m.pais)}>{textosC(m.pais).productos.calefaccion}</a>}
       </div>
