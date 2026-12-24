@@ -1,4 +1,4 @@
-# Genera las ilustraciones (SVG, 960x320) de la web en apps/global/public/ilustraciones/.
+# Genera las ilustraciones (SVG, 800x276, sin fondo) de la web en apps/global/public/ilustraciones/.
 # Son dibujos propios con la paleta de la web: pesan poco, no tienen derechos de terceros y se ven igual en cualquier pantalla.
 #
 # Uso: python scripts/ilustraciones.py
@@ -7,35 +7,26 @@ import os
 
 DESTINO = os.path.join(os.path.dirname(__file__), "..", "apps", "global", "public", "ilustraciones")
 
-C = "#104336"   # canopy
-M = "#0fff87"   # mint
-ML = "#dcfde9"  # mint claro
-V = "#7c18d3"   # violeta
-VL = "#f1e6fb"  # violeta claro
-CR = "#f3f1ec"  # crema
-SG = "#afc4bf"  # salvia
-PS = "#c2cec8"  # salvia pálida
-HW = "#e8e7f5"  # lavanda
+# Van sobre el naranja de las cabeceras (--color-naranja, #e69570): tinta, blanco y la escala de precio de la web.
+C = "#24160f"   # tinta
+M = "#f9dca3"   # ámbar claro: barato, encendido
+V = "#6f2a1a"   # brasa oscura: caro
+SG = "#cf6540"  # naranja de los precios normales
+PS = "#efd8c4"  # líneas sobre blanco
+HW = "#fbe9dc"  # tinte
 W = "#ffffff"
-BK = "#101f1e"
-AM = "#ffd166"  # sol / monedas
-AMO = "#e3a800"
-AZ = "#5bc0eb"  # agua
-RJ = "#ff7a59"  # calor
+BK = "#24160f"
+AM = "#f9dca3"  # sol / monedas
+AMO = "#a8452a"
+AZ = "#bfe0f2"  # agua
+RJ = "#a8452a"  # calor
 
 
 def svg(cuerpo: str, titulo: str) -> str:
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" width="960" height="320" role="img" aria-label="{titulo}">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="90 20 800 276" width="800" height="276" role="img" aria-label="{titulo}">
 <title>{titulo}</title>
-<defs><clipPath id="r"><rect width="960" height="320" rx="24"/></clipPath></defs>
-<g clip-path="url(#r)">
-<rect width="960" height="320" fill="{CR}"/>
-<circle cx="110" cy="40" r="120" fill="{HW}"/>
-<circle cx="880" cy="300" r="140" fill="{ML}"/>
-<circle cx="800" cy="50" r="10" fill="{SG}"/><circle cx="170" cy="270" r="7" fill="{SG}"/><circle cx="60" cy="200" r="5" fill="{V}" opacity=".35"/>
-<rect y="272" width="960" height="48" fill="#e4ebe7"/>
 {cuerpo}
-</g>
+<path d="M100 274H880" stroke="{C}" stroke-width="5" stroke-linecap="round"/>
 </svg>
 """
 
@@ -78,7 +69,7 @@ def planta(x, y):
     return (
         f'<rect x="{x - 16}" y="{y - 34}" width="32" height="34" rx="6" fill="{V}"/>'
         f'<path d="M{x} {y - 34} C{x - 30} {y - 60} {x - 30} {y - 90} {x - 4} {y - 96} C{x - 10} {y - 70} {x} {y - 50} {x} {y - 34}Z" fill="{C}"/>'
-        f'<path d="M{x} {y - 34} C{x + 26} {y - 54} {x + 34} {y - 84} {x + 10} {y - 92} C{x + 12} {y - 66} {x + 2} {y - 50} {x} {y - 34}Z" fill="#2f7a5f"/>'
+        f'<path d="M{x} {y - 34} C{x + 26} {y - 54} {x + 34} {y - 84} {x + 10} {y - 92} C{x + 12} {y - 66} {x + 2} {y - 50} {x} {y - 34}Z" fill="{SG}"/>'
     )
 
 
@@ -102,12 +93,12 @@ def chincheta(x, y, fill):
 ESCENAS = {}
 
 ESCENAS["coche-electrico"] = ("Coche eléctrico cargando de noche en un cargador de pared", f"""
-<circle cx="170" cy="86" r="40" fill="{AM}"/><circle cx="190" cy="74" r="38" fill="{CR}"/>
+<circle cx="170" cy="86" r="40" fill="{AM}"/><circle cx="190" cy="74" r="38" fill="#e69570"/>
 <circle cx="260" cy="60" r="4" fill="{SG}"/><circle cx="300" cy="104" r="3" fill="{SG}"/><circle cx="110" cy="150" r="3" fill="{SG}"/>
 <rect x="700" y="96" width="70" height="120" rx="14" fill="{C}"/><rect x="714" y="112" width="42" height="26" rx="5" fill="{M}"/>{rayo(723, 150, 1.2, M)}
 <path d="M735 216c0 50-60 40-110 26" fill="none" stroke="{BK}" stroke-width="8" stroke-linecap="round"/>
-<path d="M300 236c0-30 20-44 50-48l50-44c14-12 30-18 50-18h90c20 0 36 8 48 22l40 44c40 4 60 18 60 44v14H300z" fill="{V}"/>
-<path d="M430 150c10-8 20-12 34-12h44v48h-108z" fill="{HW}"/><path d="M520 138h22c14 0 24 6 32 16l26 32h-80z" fill="{HW}"/>
+<path d="M300 236c0-30 20-44 50-48l50-44c14-12 30-18 50-18h90c20 0 36 8 48 22l40 44c40 4 60 18 60 44v14H300z" fill="{W}"/>
+<path d="M430 150c10-8 20-12 34-12h44v48h-108z" fill="{AZ}"/><path d="M520 138h22c14 0 24 6 32 16l26 32h-80z" fill="{AZ}"/>
 <circle cx="380" cy="254" r="30" fill="{BK}"/><circle cx="380" cy="254" r="12" fill="{SG}"/>
 <circle cx="580" cy="254" r="30" fill="{BK}"/><circle cx="580" cy="254" r="12" fill="{SG}"/>
 <rect x="612" y="214" width="20" height="12" rx="3" fill="{M}"/>
@@ -131,7 +122,7 @@ GLOBAL = {
 {sol(830, 80, 34)}
 {aerogenerador(200, 272, 170)}{aerogenerador(300, 272, 130)}
 <g transform="skewX(-18) translate(90 0)">
-{"".join(f'<rect x="{390 + c * 52}" y="{196 + r * 34}" width="48" height="30" fill="#2b4c8c" stroke="{W}" stroke-width="2"/>' for c in range(3) for r in range(2))}
+{"".join(f'<rect x="{390 + c * 52}" y="{196 + r * 34}" width="48" height="30" fill="{C}" stroke="{W}" stroke-width="2"/>' for c in range(3) for r in range(2))}
 </g>
 <rect x="440" y="264" width="8" height="10" fill="{SG}"/><rect x="560" y="264" width="8" height="10" fill="{SG}"/>
 <path d="M640 272V150h150v122z" fill="{SG}"/><path d="M650 272V164h130v108z" fill="{PS}"/>
@@ -160,14 +151,14 @@ GLOBAL = {
     "carburantes": ("Fuel pump next to a car", f"""
 <rect x="250" y="70" width="120" height="202" rx="14" fill="{C}"/><rect x="268" y="90" width="84" height="54" rx="8" fill="{BK}"/>
 <rect x="276" y="100" width="68" height="14" rx="3" fill="{M}"/><rect x="276" y="122" width="44" height="12" rx="3" fill="{SG}"/>
-<rect x="268" y="160" width="84" height="12" rx="6" fill="#2f7a5f"/><rect x="236" y="262" width="148" height="14" rx="6" fill="{SG}"/>
+<rect x="268" y="160" width="84" height="12" rx="6" fill="{SG}"/><rect x="236" y="262" width="148" height="14" rx="6" fill="{SG}"/>
 <path d="M370 120h30c14 0 20 8 20 20v80c0 12 8 18 18 18" fill="none" stroke="{BK}" stroke-width="8" stroke-linecap="round"/>
 <path d="M428 222l30-10 8 20-30 10z" fill="{BK}"/>
 <circle cx="300" cy="216" r="22" fill="{AM}"/><path d="M300 200c-8 12-12 16-12 22a12 12 0 0 0 24 0c0-6-4-10-12-22z" fill="{RJ}"/>
-<path d="M480 236c0-30 20-44 50-48l50-44c14-12 30-18 50-18h90c20 0 36 8 48 22l40 44c40 4 60 18 60 44v14H480z" fill="{V}" transform="translate(0 0) scale(.92) translate(52 22)"/>
+<path d="M480 236c0-30 20-44 50-48l50-44c14-12 30-18 50-18h90c20 0 36 8 48 22l40 44c40 4 60 18 60 44v14H480z" fill="{W}" transform="translate(0 0) scale(.92) translate(52 22)"/>
 <circle cx="580" cy="256" r="26" fill="{BK}"/><circle cx="580" cy="256" r="10" fill="{SG}"/>
 <circle cx="760" cy="256" r="26" fill="{BK}"/><circle cx="760" cy="256" r="10" fill="{SG}"/>
-<path d="M600 158c10-8 18-10 30-10h40v42h-96z" fill="{HW}"/><path d="M682 148h20c12 0 22 6 30 14l22 28h-72z" fill="{HW}"/>
+<path d="M600 158c10-8 18-10 30-10h40v42h-96z" fill="{AZ}"/><path d="M682 148h20c12 0 22 6 30 14l22 28h-72z" fill="{AZ}"/>
 """),
     "mapa": ("Map with petrol stations marked", f"""
 <path d="M220 70l170-30 180 40 170-30v210l-170 30-180-40-170 30z" fill="{W}" stroke="{PS}" stroke-width="3"/>

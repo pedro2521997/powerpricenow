@@ -58,17 +58,17 @@ const preguntas = [
         <div class="stat"><span class="stat__label">{T.diasNegativos}</span><span class="stat__value">{nf(n.dias)}</span><span class="stat__sub">{T.ultimoAno}</span></div>
         <div class="stat">
           <span class="stat__label">{T.minimo}</span>
-          <span class="stat__value" style="font-size:24px">{n.min ? valor(f, n.min.p) : "—"}</span>
+          <span class="stat__value">{n.min ? valor(f, n.min.p) : "—"}</span>
           <span class="stat__sub">{n.min && (enlace(n.min.fecha) ? <a href={enlace(n.min.fecha)}>{fechaLocal(n.min.fecha, m.pais.locale)}, {hh(n.min.h)}</a> : `${fechaLocal(n.min.fecha, m.pais.locale)}, ${hh(n.min.h)}`)}</span>
         </div>
         <div class="stat">
           <span class="stat__label">{T.ultimaNegativa}</span>
-          <span class="stat__value" style="font-size:24px">{n.ultima ? hh(n.ultima.h) : T.ninguna}</span>
+          <span class="stat__value">{n.ultima ? hh(n.ultima.h) : T.ninguna}</span>
           <span class="stat__sub">{n.ultima && (enlace(n.ultima.fecha) ? <a href={enlace(n.ultima.fecha)}>{fechaLocal(n.ultima.fecha, m.pais.locale)}</a> : fechaLocal(n.ultima.fecha, m.pais.locale))}</span>
         </div>
       </div>
       <div>
-        <h2 style="font-size:22px;margin-bottom:12px">{T.negPorMes}</h2>
+        <h2 class="h-sec">{T.negPorMes}</h2>
         <ul class="neg-meses">
           {n.porMes.map((x) => (
             <li>
@@ -122,7 +122,7 @@ const preguntas = [
     font-size: 15px;
   }
   .neg-barra {
-    background: var(--color-pale-sage);
+    background: var(--color-linea-2);
     border-radius: 4px;
     height: 14px;
     overflow: hidden;
@@ -130,18 +130,18 @@ const preguntas = [
   .neg-barra span {
     display: block;
     height: 100%;
-    background: var(--color-mint-pulse);
+    background: var(--color-naranja);
   }
   .neg-meses .num {
     text-align: right;
     font-variant-numeric: tabular-nums;
   }
   .g-faq {
-    border-bottom: 1px solid var(--color-pale-sage);
+    border-bottom: 1px solid var(--color-linea-2);
     padding: 6px 0;
   }
   .g-faq summary {
-    color: var(--color-bark);
+    color: var(--color-tinta);
     cursor: pointer;
   }
   .g-faq p {

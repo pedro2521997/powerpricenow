@@ -5,16 +5,14 @@
 interface Props {
   /** Nombre para el botón: «Ver detalles de <etiqueta>». */
   etiqueta: string;
-  /** Color de fondo de la cara delantera. */
-  tono?: "menta" | "salvia" | "lavanda" | "blanco";
   /** Textos de los botones en el idioma de la página (la web global los traduce). */
   ver?: string;
   volver?: string;
 }
-const { etiqueta, tono = "blanco", ver = "Ver detalles de", volver = "Volver" } = Astro.props;
+const { etiqueta, ver = "Ver detalles de", volver = "Volver" } = Astro.props;
 ---
 
-<div class:list={["flip", `flip--${tono}`]} data-flip>
+<div class="flip" data-flip>
   <div class="flip__in">
     <div class="flip__cara flip__frente">
       <slot name="frente" />

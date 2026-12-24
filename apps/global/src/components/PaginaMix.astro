@@ -69,13 +69,13 @@ const desc = recortarFrases(lead, 158);
         <div class="stat"><span class="stat__label">{T.renovable}</span><span class="stat__value">{pct(t.renovable)}</span><span class="stat__sub">{tAyer && `${T.ayer}${sep}${pct(tAyer.renovable)}`}</span></div>
         <div class="stat"><span class="stat__label">{T.bajasEmisiones}</span><span class="stat__value">{pct(t.bajasEmisiones)}</span><span class="stat__sub">{tAyer && `${T.ayer}${sep}${pct(tAyer.bajasEmisiones)}`}</span></div>
         <div class="stat"><span class="stat__label">{T.co2}</span><span class="stat__value">{Math.round(t.co2)}<small> g/kWh</small></span><span class="stat__sub">{T.estimado}</span></div>
-        <div class="stat"><span class="stat__label">{T.produccion}</span><span class="stat__value" style="font-size:28px">{gwh(t.total)}</span><span class="stat__sub">{esHoy && t.horas < 24 ? T.hasta(L.reloj(t.horas)) : ""}</span></div>
+        <div class="stat"><span class="stat__label">{T.produccion}</span><span class="stat__value">{gwh(t.total)}</span><span class="stat__sub">{esHoy && t.horas < 24 ? T.hasta(L.reloj(t.horas)) : ""}</span></div>
       </div>
       <div>
         <Fragment set:html={barraReparto(t.grupos, T.grupos, pct, sep)} />
       </div>
       <div>
-        <h2 style="font-size:22px;margin-bottom:12px">{T.produccionHoras}</h2>
+        <h2 class="h-sec">{T.produccionHoras}</h2>
         <Fragment set:html={barrasApiladas(d.horas, orden, T.grupos, `${cab}: ${top}`, m.pais.locale)} />
       </div>
     </div>
@@ -89,14 +89,12 @@ const desc = recortarFrases(lead, 158);
     r30.length > 5 && (
       <section class="section section--tight">
         <div class="wrap wrap--narrow">
-          <h2 style="font-size:22px;margin-bottom:12px">{T.ultimos30}</h2>
+          <h2 class="h-sec">{T.ultimos30}</h2>
           <Fragment set:html={graficaLineas([{ nombre: T.renovable, valores: r30.map((x) => x.valor * 100) }], { etiquetas: r30.map((x) => fechaLocal(x.fecha, m.pais.locale).replace(/\s?\d{4}$/, "")), formato: (n) => pct(n / 100), resumen: T.ultimos30 })} />
         </div>
       </section>
     )
   }
-
-  <Anuncio tipo="horizontal" seccion />
 
   <section class="section section--white">
     <div class="wrap wrap--narrow">
@@ -125,11 +123,11 @@ const desc = recortarFrases(lead, 158);
 
 <style>
   .g-faq {
-    border-bottom: 1px solid var(--color-pale-sage);
+    border-bottom: 1px solid var(--color-linea-2);
     padding: 6px 0;
   }
   .g-faq summary {
-    color: var(--color-bark);
+    color: var(--color-tinta);
     cursor: pointer;
   }
   .g-faq p {

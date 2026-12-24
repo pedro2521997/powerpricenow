@@ -1,0 +1,17 @@
+---
+// «Promociónate»: una línea discreta al final de las portadas para quien quiera anunciarse directamente.
+// Lleva al apartado de publicidad de la página de contacto, que explica las condiciones.
+interface Props {
+  lang: "es" | "en";
+}
+const { lang } = Astro.props;
+const T = {
+  es: { texto: "¿Tienes una empresa de energía o del motor?", enlace: "Promociónate en PowerPriceNow", href: "/es/contacto/#publicidad" },
+  en: { texto: "Is your business in energy or motoring?", enlace: "Advertise on PowerPriceNow", href: "/contact/#advertise" },
+}[lang];
+---
+
+<aside class="wrap promo">
+  <span>{T.texto}</span>
+  <a href={T.href}>{T.enlace} <span aria-hidden="true">→</span></a>
+</aside>

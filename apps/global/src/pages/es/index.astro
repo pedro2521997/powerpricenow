@@ -4,6 +4,7 @@ import IlusHero from "../../components/IlusHero.astro";
 // El precio de la luz de España está en la web española (comparadortarifaluz.es), a la que se enlaza.
 import Base from "../../layouts/Base.astro";
 import MarcaCtl from "../../components/MarcaCtl.astro";
+import Promocion from "../../components/Promocion.astro";
 import CanalTelegram from "../../compartido/CanalTelegram.astro";
 import { HAY_GASOLINERAS, ESTACIONES, FECHA, HORA, PROVINCIAS, stats, eurL } from "../../lib/gasolineras";
 import { PAISES } from "../../lib/datos";
@@ -18,8 +19,8 @@ const g = HAY_GASOLINERAS ? stats(ESTACIONES, "g95") : null;
 const d = HAY_GASOLINERAS ? stats(ESTACIONES, "diesel") : null;
 const n = estaciones("ES")?.e.length ?? ESTACIONES.length;
 const tarjetas = [
-  { href: "/es/precio-gasolina-hoy/", t: "Precio de la gasolina hoy", d: g ? `Gasolina 95 a ${eurL(g.media)} de media. Las más baratas de España y la evolución diaria.` : "La media de España, las más baratas y la evolución diaria." },
   { href: "/es/precio-gasoil-hoy/", t: "Precio del gasoil hoy", d: d ? `Diésel a ${eurL(d.media)} de media, por provincias y gasolineras.` : "Lo que cuesta hoy el diésel, por provincias y gasolineras." },
+  { href: "/es/precio-gasolina-hoy/", t: "Precio de la gasolina hoy", d: g ? `Gasolina 95 a ${eurL(g.media)} de media. Las más baratas de España y la evolución diaria.` : "La media de España, las más baratas y la evolución diaria." },
   { href: urlMapa(es), t: "Mapa de gasolineras", d: `Las ${n.toLocaleString("es-ES")} gasolineras de España en el mapa: las más cercanas a ti, las más baratas de tu ruta y el precio de cada una.` },
   { href: "/es/gasolineras-baratas/", t: "Gasolineras baratas por provincia", d: `Las ${PROVINCIAS.length} provincias, municipio a municipio, con el precio de cada gasolinera.` },
   { href: "/es/precio-glp-hoy/", t: "Precio del GLP (autogás)", d: "El GLP más barato y las gasolineras que lo venden." },
@@ -34,13 +35,13 @@ const desc = g && d ? `Precio de la gasolina y el gasóleo hoy en España (gasol
   <section class="hero hero--compacto">
     <div class="wrap">
       {HAY_GASOLINERAS && <span class="eyebrow">Actualizado {fechaMedia(FECHA)} a las {HORA}</span>}
-      <h1>Gasolina y gasóleo en España</h1>
+      <h1>Gasóleo y gasolina en España</h1>
       <p class="lead">
         El precio de cada gasolinera de España, actualizado varias veces al día con los datos del Ministerio para la Transición Ecológica.
-        {g && d && <> Hoy la gasolina 95 está a <strong>{eurL(g.media)}</strong> y el diésel a <strong>{eurL(d.media)}</strong> de media.</>}
+        {g && d && <> Hoy el gasóleo está a <strong>{eurL(d.media)}</strong> y la gasolina 95 a <strong>{eurL(g.media)}</strong> de media.</>}
       </p>
       <div class="btn-row">
-        <a class="btn btn--mint" href={urlMapa(es)}>Abrir el mapa de gasolineras</a>
+        <a class="btn btn--ambar" href={urlMapa(es)}>Abrir el mapa de gasolineras</a>
         <a class="btn btn--ghost" href="/es/gasolineras-baratas/">Gasolineras baratas en tu provincia</a>
       </div>
       <IlusHero tipo={"carburantes"} lang={"es"} />
@@ -62,10 +63,11 @@ const desc = g && d ? `Precio de la gasolina y el gasóleo hoy en España (gasol
   </section>
   <section class="section section--white section--tight">
     <div class="wrap">
-      <h2 style="font-size:24px;margin-bottom:16px">Guías y consejos</h2>
+      <h2 class="h-sec">Guías y consejos</h2>
       <div class="grid grid--3">
         {guiasDe("es").map((x) => <a class="card card--link" href={urlGuia(x)}><strong>{x.titulo}</strong><span class="muted small">{x.resumen}</span></a>)}
       </div>
     </div>
   </section>
+  <Promocion lang="es" />
 </Base>

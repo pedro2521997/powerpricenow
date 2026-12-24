@@ -146,7 +146,7 @@ const llegar = [
           precios.map((x) => (
             <div class="stat">
               <span class="stat__label">{PRODUCTOS[x.k].nombre}</span>
-              <span class="stat__value" style="font-size:28px">{eurL(x.precio)}</span>
+              <span class="stat__value">{eurL(x.precio)}</span>
               {x.base && (
                 <span class={`stat__sub ${x.precio <= x.base.media ? "ficha__bien" : "ficha__mal"}`}>
                   {Math.abs(x.precio - x.base.media) < 0.0005 ? "En la media" : `${x.precio < x.base.media ? "−" : "+"}${cent(x.precio - x.base.media)}`} frente a la media de {x.base.donde} ({eurL(x.base.media)})
@@ -173,7 +173,7 @@ const llegar = [
     vecinas.length > 0 && (
       <section class="section section--white section--tight">
         <div class="wrap">
-          <h2 style="font-size:22px;margin-bottom:6px">Gasolineras cerca de {nombre}</h2>
+          <h2 class="h-sec">Gasolineras cerca de {nombre}</h2>
           {masBarataCerca ? (
             <p style="margin-bottom:12px">
               A menos de 10 km, la gasolinera con mejor precio de {corto(principal)} es <a href={urlEstacion(masBarataCerca.e)}>{nombreEstacion(masBarataCerca.e.rotulo)} ({masBarataCerca.e.mun})</a>: {eurL(masBarataCerca.e.p[principal]!)}, a {masBarataCerca.km.toLocaleString("es-ES", { maximumFractionDigits: 1 })} km.
@@ -203,12 +203,10 @@ const llegar = [
     )
   }
 
-  <Anuncio tipo="horizontal" seccion />
-
   <section class="section section--white">
     <div class="wrap grid grid--2" style="gap:40px">
       <div>
-        <h2 style="font-size:22px;margin-bottom:12px">Preguntas frecuentes</h2>
+        <h2 class="h-sec">Preguntas frecuentes</h2>
         {preguntas.map((q) => (
           <details class="faq-c">
             <summary>{q.p}</summary>
@@ -217,7 +215,7 @@ const llegar = [
         ))}
       </div>
       <div>
-        <h2 style="font-size:22px;margin-bottom:12px">Más gasolineras</h2>
+        <h2 class="h-sec">Más gasolineras</h2>
         <ul class="ficha__links">
           {muni && <li><a href={urlMunicipio(muni)}>Todas las gasolineras de {muni.nombre}</a></li>}
           {prov && <li><a href={urlProvincia(prov)}>Gasolineras baratas en {prov.nombre}</a></li>}
@@ -248,15 +246,14 @@ const llegar = [
     color: var(--fg);
     font-size: 22px;
     font-weight: 700;
-    box-shadow: 0 2px 10px rgba(16, 67, 54, 0.2);
+    box-shadow: 0 2px 10px rgba(74, 32, 10, 0.2);
   }
   .ficha__llegar {
-    margin: 0 0 8px;
+    margin: 20px 0 0;
     font-size: 13px;
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: var(--color-slate);
   }
   .ficha__ins--logo {
     background: #fff;
@@ -271,12 +268,10 @@ const llegar = [
     margin: 0;
   }
   .ficha__en {
-    font-weight: inherit;
-    color: var(--color-slate);
+    font-weight: 500;
   }
   .ficha__dir {
     margin: 4px 0 0;
-    color: var(--color-slate);
   }
   .ficha__precios {
     display: grid;
@@ -284,26 +279,29 @@ const llegar = [
     gap: 12px;
   }
   .ficha__bien {
-    color: #1a7f45;
+    color: var(--color-baja);
   }
   td.ficha__bien {
     font-weight: var(--font-weight-bold);
   }
   .ficha__mal {
-    color: #b3261e;
+    color: var(--color-sube);
   }
   .ficha__datos {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
     gap: 12px 24px;
-    margin: 0;
+    margin: 24px 0 0;
   }
   .ficha__datos dt {
     font-size: 13px;
-    color: var(--color-slate);
+    color: var(--color-texto-2);
   }
   .ficha__datos dd {
     margin: 2px 0 0;
+  }
+  .hero .ficha__llegar + .btn-row {
+    margin-top: 8px;
   }
   .ficha__links {
     list-style: none;
@@ -312,11 +310,11 @@ const llegar = [
     gap: 8px;
   }
   .faq-c {
-    border-bottom: 1px solid var(--color-pale-sage);
+    border-bottom: 1px solid var(--color-linea-2);
     padding: 6px 0;
   }
   .faq-c summary {
-    color: var(--color-bark);
+    color: var(--color-tinta);
   }
   .faq-c p {
     padding: 4px 0 12px 20px;

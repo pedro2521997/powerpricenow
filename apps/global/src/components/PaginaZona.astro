@@ -119,7 +119,7 @@ const schema = [
       <h1>{h1}</h1>
       <p class="lead">{lead}</p>
       <div class="btn-row">
-        <a class="btn btn--mint" href={c || r ? urlEnMapaZ(z, filas) : urlMapa(p)}>{T.verMapa}</a>
+        <a class="btn btn--ambar" href={c || r ? urlEnMapaZ(z, filas) : urlMapa(p)}>{T.verMapa}</a>
         {(r || c) && <a class="btn btn--ghost" href={urlZonas(z)}>{T.verRegiones}</a>}
       </div>
       <IlusHero tipo={"mapa"} lang={p.lang} />
@@ -138,7 +138,7 @@ const schema = [
           </div>
           {[k, kd].filter((x) => cifras(z, filas, x)).map((x) => (
             <div>
-              <h2 style="font-size:22px;margin-bottom:12px">{T.baratasT(M.combArt[x], donde)}</h2>
+              <h2 class="h-sec">{T.baratasT(M.combArt[x], donde)}</h2>
               <TablaFilas z={z} filas={top(x)} productos={[x, ...prods.filter((y) => y !== x)].slice(0, 4)} ciudad caption={T.baratasT(M.combArt[x], donde)} />
             </div>
           ))}
@@ -147,8 +147,6 @@ const schema = [
       </section>
     )
   }
-
-  <Anuncio tipo="horizontal" seccion />
 
   {
     c && (
@@ -167,7 +165,7 @@ const schema = [
     nivel === "pais" && (
       <section class="section section--white section--tight">
         <div class="wrap stack" style="--stack:16px">
-          <h2 style="font-size:24px">{T.regionesT}</h2>
+          <h2 class="h-sec">{T.regionesT}</h2>
           <TablaRegiones z={z} />
         </div>
       </section>
@@ -178,7 +176,7 @@ const schema = [
     ciudades.length > 0 && (
       <section class="section section--white section--tight">
         <div class="wrap stack" style="--stack:16px">
-          <h2 style="font-size:24px">{T.ciudadesT}</h2>
+          <h2 class="h-sec">{T.ciudadesT}</h2>
           <div class="table-wrap" tabindex="0" role="region" aria-label={T.ciudadesT}>
             <table class="tabla-precios">
               <thead><tr><th scope="col">{T.colCiudad}</th><th scope="col" class="num">{M.comb[k]}</th><th scope="col" class="num">{M.comb[kd]}</th><th scope="col" class="num">{T.colN}</th></tr></thead>
@@ -202,7 +200,7 @@ const schema = [
   <section class={`section section--tight${nivel === "ciudad" ? " section--white" : ""}`}>
     <div class={`wrap ${cerca.length ? "grid grid--2" : "wrap--narrow"}`} style="gap:40px">
       <div>
-        <h2 style="font-size:22px;margin-bottom:12px">{T.faqT}</h2>
+        <h2 class="h-sec">{T.faqT}</h2>
         {preguntas.map((q) => (
           <details class="faq-c">
             <summary>{q.p}</summary>
@@ -213,7 +211,7 @@ const schema = [
       {
         cerca.length > 0 && c && (
           <div>
-            <h2 style="font-size:22px;margin-bottom:12px">{T.cercaT(T.deCiudad(c.nombre))}</h2>
+            <h2 class="h-sec">{T.cercaT(T.deCiudad(c.nombre))}</h2>
             <ul class="lista-cerca">
               {cerca.map((x) => {
                 const s = cifras(z, x.filas, k);
@@ -235,11 +233,11 @@ const schema = [
 
 <style>
   .faq-c {
-    border-bottom: 1px solid var(--color-pale-sage);
+    border-bottom: 1px solid var(--color-linea-2);
     padding: 6px 0;
   }
   .faq-c summary {
-    color: var(--color-bark);
+    color: var(--color-tinta);
   }
   .faq-c p {
     padding: 4px 0 12px 20px;

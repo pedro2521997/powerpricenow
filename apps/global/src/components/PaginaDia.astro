@@ -1,7 +1,7 @@
 ---
 import IlusHero from "./IlusHero.astro";
 // Página del precio de un día en una zona: hoy, mañana o una fecha fija. Mismo esquema que la web española:
-// el dato arriba (sin anuncios encima), anuncio, precio por tramos y preguntas, anuncio, otros días y zonas.
+// el dato arriba (sin anuncios encima), anuncio, previsión, precio por tramos y preguntas, anuncio, otros días y zonas.
 // En «hoy» y «mañana» el navegador comprueba que el día del build sigue siendo el que toca y, si no, carga
 // el JSON del día correcto (/data/<zona>/<fecha>.json) y oculta los textos fijos del build.
 import Base from "../layouts/Base.astro";
@@ -84,7 +84,8 @@ const datosCliente = JSON.stringify({ zona: m.zona.id, tz: m.pais.tz, modo: pag,
     </div>
   </section>
 
-  <Anuncio tipo="horizontal" seccion />
+  {/* Sin precios todavía (mañana, antes de las 13:00) la página es corta: basta con el de más abajo. */}
+  {i && <Anuncio tipo="horizontal" seccion />}
 
   {prev && <div data-dia-fijo><BloquePrevision m={m} p={prev} /></div>}
 
@@ -102,14 +103,12 @@ const datosCliente = JSON.stringify({ zona: m.zona.id, tz: m.pais.tz, modo: pag,
     )
   }
 
-  <Anuncio tipo="horizontal" seccion />
-
   {
     i && (
       <section class="section section--white section--tight" data-dia-fijo>
         <div class="wrap grid grid--2" style="gap:40px">
           <div>
-            <h2 class="g-h">{L.tramosT}</h2>
+            <h2 class="h-sec">{L.tramosT}</h2>
             <table class="g-tabla">
               <tbody>
                 {conMedia.map((t) => (
@@ -123,7 +122,7 @@ const datosCliente = JSON.stringify({ zona: m.zona.id, tz: m.pais.tz, modo: pag,
             </table>
           </div>
           <div>
-            <h2 class="g-h">{L.preguntasT}</h2>
+            <h2 class="h-sec">{L.preguntasT}</h2>
             {preguntas(i).map((q) => (
               <details class="g-faq">
                 <summary>{q.p}</summary>
@@ -143,7 +142,7 @@ const datosCliente = JSON.stringify({ zona: m.zona.id, tz: m.pais.tz, modo: pag,
       {
         alrededor.length > 0 && (
           <div>
-            <h2 class="g-h">{L.otrosDias}</h2>
+            <h2 class="h-sec">{L.otrosDias}</h2>
             <ul class="g-lista">
               {alrededor.map((x) => (
                 <li><a href={urlFecha(m, x)}>{fechaLocal(x, m.pais.locale)}</a></li>
@@ -155,7 +154,7 @@ const datosCliente = JSON.stringify({ zona: m.zona.id, tz: m.pais.tz, modo: pag,
       {
         hermanas.length > 1 && (
           <div>
-            <h2 class="g-h">{L.zonas}</h2>
+            <h2 class="h-sec">{L.zonas}</h2>
             <ul class="g-lista">
               {hermanas.map((x) => (
                 <li><a href={pag === "manana" ? urlManana(x) : x.ruta} aria-current={x === m ? "page" : undefined}>{x.zona.nombre}</a></li>
@@ -171,7 +170,7 @@ const datosCliente = JSON.stringify({ zona: m.zona.id, tz: m.pais.tz, modo: pag,
   guiasDe(m.pais.lang).length > 0 && (
     <section class="section section--tight">
       <div class="wrap">
-        <h2 style="font-size:24px;margin-bottom:16px">{TITULO_GUIAS[m.pais.lang]}</h2>
+        <h2 class="h-sec">{TITULO_GUIAS[m.pais.lang]}</h2>
         <div class="grid grid--2">
           {guiasDe(m.pais.lang).map((x) => <a class="card card--link" href={urlGuia(x)}><strong>{x.titulo}</strong><span class="muted small">{x.resumen}</span></a>)}
         </div>
@@ -225,7 +224,7 @@ const datosCliente = JSON.stringify({ zona: m.zona.id, tz: m.pais.tz, modo: pag,
   .g-tabla td {
     text-align: left;
     padding: 8px 6px;
-    border-bottom: 1px solid var(--color-pale-sage);
+    border-bottom: 1px solid var(--color-linea-2);
   }
   .g-tabla .num {
     text-align: right;
@@ -238,14 +237,14 @@ const datosCliente = JSON.stringify({ zona: m.zona.id, tz: m.pais.tz, modo: pag,
     margin-left: 8px;
   }
   .g-mejor {
-    background: #f2faf6;
+    background: #fff3dc;
   }
   .g-faq {
-    border-bottom: 1px solid var(--color-pale-sage);
+    border-bottom: 1px solid var(--color-linea-2);
     padding: 6px 0;
   }
   .g-faq summary {
-    color: var(--color-bark);
+    color: var(--color-tinta);
     cursor: pointer;
   }
   .g-faq p {
@@ -256,9 +255,5 @@ const datosCliente = JSON.stringify({ zona: m.zona.id, tz: m.pais.tz, modo: pag,
     padding: 0;
     display: grid;
     gap: 8px;
-  }
-  .btn[aria-current="page"] {
-    background: var(--color-canopy);
-    color: #fff;
   }
 </style>

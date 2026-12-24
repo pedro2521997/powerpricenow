@@ -277,4 +277,4 @@ export const TEXTOS_E: Partial<Record<Idioma, TextosEnergia>> = {
 /** Factores de emisión directa aproximados (g CO₂ por kWh producido). Solo para una estimación orientativa. */
 export const FACTOR_CO2: Record<Grupo, number> = { carbon: 950, gas: 400, petroleo: 750, otras: 300, biomasa: 0, eolica: 0, solar: 0, hidraulica: 0, nuclear: 0, otrasRenovables: 0 };
 export const RENOVABLES: Grupo[] = ["eolica", "solar", "hidraulica", "biomasa", "otrasRenovables"];
-export const COLOR_GRUPO: Record<Grupo, string> = { eolica: "#0aa65a", solar: "#f5c518", hidraulica: "#2b8bb3", nuclear: "#7c18d3", gas: "#e8743b", carbon: "#3d3d3d", biomasa: "#7fb069", petroleo: "#8c564b", otrasRenovables: "#5fd19a", otras: "#c2cec8" };
+export const COLOR_GRUPO: Record<Grupo, string> = { eolica: "#3b8fd4", solar: "#e3a600", hidraulica: "#2563a8", nuclear: "#b0457f", gas: "#e8632b", carbon: "#3d302a", biomasa: "#8a9a3b", petroleo: "#8c564b", otrasRenovables: "#7fc0c4", otras: "#cfc2b8" };

@@ -85,7 +85,7 @@ export function bloque(f: Formato, fecha: string, p: Precios, ahora: number | nu
       if (x === null) return `<li class="hrow hrow--nula"><span class="hrow__h">${hh(h)}</span><span class="hrow__bar"></span><span class="hrow__p">—</span><span class="hrow__tag"></span></li>`;
       const n = niv[h]!;
       const ancho = Math.max(4, (Math.abs(x) / maxAbs) * 100).toFixed(1);
-      return `<li class="hrow hrow--${n}${ahora === h ? " hrow--ahora" : ""}" data-h="${h}"${ahora === h ? ' aria-current="time"' : ""}><span class="hrow__h">${hh(h)}</span><span class="hrow__bar" aria-hidden="true"><span style="width:${ancho}%"></span></span><span class="hrow__p num">${valor(f, x)}</span><span class="hrow__tag"><span class="pill pill--${n}">${L.niveles[n as "barata"]}</span>${ahora === h ? `<span class="pill pill--canopy">${L.ahora}</span>` : ""}</span></li>`;
+      return `<li class="hrow hrow--${n}${ahora === h ? " hrow--ahora" : ""}" data-h="${h}"${ahora === h ? ' aria-current="time"' : ""}><span class="hrow__h">${hh(h)}</span><span class="hrow__bar" aria-hidden="true"><span style="width:${ancho}%"></span></span><span class="hrow__p num">${valor(f, x)}</span><span class="hrow__tag"><span class="pill pill--${n}">${L.niveles[n as "barata"]}</span>${ahora === h ? `<span class="pill pill--ahora">${L.ahora}</span>` : ""}</span></li>`;
     })
     .join("");
   return `<div class="grid grid--4 stats">${stats}</div>

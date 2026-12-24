@@ -118,21 +118,21 @@ const descSeo =
     z && hoyZ.length > 0 && (
       <section class="section section--white section--tight">
         <div class="wrap stack" style="--stack:16px">
-          <h2 style="font-size:24px">{z.T.hoyT}</h2>
+          <h2 class="h-sec">{z.T.hoyT}</h2>
           <div class="grid grid--4 stats">
             {hoyZ.slice(0, 4).map(({ k, s: x }) => (
               <div class="stat">
                 <span class="stat__label">{TEXTOS_M[p.lang]!.comb[k]}</span>
-                <span class="stat__value" style="font-size:28px">{eurZ(z, x!.media)}</span>
+                <span class="stat__value">{eurZ(z, x!.media)}</span>
                 <span class="stat__sub">{TEXTOS_M[p.lang]!.statMin(TEXTOS_M[p.lang]!.comb[k])}: {eurZ(z, x!.min)}</span>
               </div>
             ))}
           </div>
           <p class="caption">{z.T.hoyLead({ n: new Intl.NumberFormat(p.locale).format(continental(z).length), fecha: fechaZ(z, z.actualizado) })}</p>
-          <h3 style="font-size:20px">{z.T.regionesT}</h3>
+          <h3>{z.T.regionesT}</h3>
           <TablaRegiones z={z} />
           <div class="btn-row">
-            <a class="btn btn--mint" href={urlZonas(z)}>{z.T.hubH1}</a>
+            <a class="btn btn--ambar" href={urlZonas(z)}>{z.T.hubH1}</a>
             {tieneMapas(p) && <a class="btn btn--ghost" href={urlMapa(p)}>{TEXTOS_M[p.lang]!.boton}</a>}
           </div>
         </div>
@@ -140,7 +140,7 @@ const descSeo =
     )
   }
 
-  <Anuncio tipo="horizontal" seccion />
+  {z && hoyZ.length > 0 && <Anuncio tipo="horizontal" seccion />}
 
   {
     s === "precios" && (
@@ -152,14 +152,14 @@ const descSeo =
               return (
                 <div class="stat">
                   <span class="stat__label">{T.productos[k]}</span>
-                  <span class="stat__value" style="font-size:28px">{litro(p, u.valor)}</span>
+                  <span class="stat__value">{litro(p, u.valor)}</span>
                   <span class="stat__sub">{flecha(u.valor, u.anterior)} {T.semanaAnterior}{sep}{u.anterior ? litro(p, u.anterior) : "—"}{u.haceUnAno ? ` · ${T.haceUnAno}${sep}${litro(p, u.haceUnAno)}` : ""}</span>
                 </div>
               );
             })}
           </div>
           <div>
-            <h2 style="font-size:22px;margin-bottom:12px">{T.tresAnos}</h2>
+            <h2 class="h-sec">{T.tresAnos}</h2>
             <Fragment set:html={graficaLineas([{ nombre: T.productos.euro95, valores: serie("euro95").valores.map((v) => v) }, { nombre: T.productos.diesel, valores: serie("diesel").valores }], { etiquetas: serie("euro95").fechas.map((f) => mesC(p, f)), formato: (n) => litro(p, n, 2).replace(/[\s\u00a0].*$/, ""), resumen: `${T.tituloPais(enP)}, ${T.tresAnos}` })} />
             <p class="caption">{T.fuente}</p>
           </div>
@@ -173,13 +173,13 @@ const descSeo =
       <section class="section section--tight">
         <div class="wrap stack" style="--stack:32px">
           <div class="grid grid--4 stats">
-            <div class="stat"><span class="stat__label">{T.productos.calefaccion}</span><span class="stat__value" style="font-size:28px">{litro(p, cal.valor)}</span><span class="stat__sub">{flecha(cal.valor, cal.anterior)} {T.semanaAnterior}{sep}{cal.anterior ? litro(p, cal.anterior) : "—"}</span></div>
-            <div class="stat"><span class="stat__label">500 l</span><span class="stat__value" style="font-size:28px">{dinero(p, cal.valor * 500)}</span><span class="stat__sub"></span></div>
-            <div class="stat"><span class="stat__label">{T.litros1000}</span><span class="stat__value" style="font-size:28px">{dinero(p, cal.valor * 1000)}</span><span class="stat__sub"></span></div>
-            <div class="stat"><span class="stat__label">{T.haceUnAno}</span><span class="stat__value" style="font-size:28px">{cal.haceUnAno ? litro(p, cal.haceUnAno) : "—"}</span><span class="stat__sub"></span></div>
+            <div class="stat"><span class="stat__label">{T.productos.calefaccion}</span><span class="stat__value">{litro(p, cal.valor)}</span><span class="stat__sub">{flecha(cal.valor, cal.anterior)} {T.semanaAnterior}{sep}{cal.anterior ? litro(p, cal.anterior) : "—"}</span></div>
+            <div class="stat"><span class="stat__label">500 l</span><span class="stat__value">{dinero(p, cal.valor * 500)}</span><span class="stat__sub"></span></div>
+            <div class="stat"><span class="stat__label">{T.litros1000}</span><span class="stat__value">{dinero(p, cal.valor * 1000)}</span><span class="stat__sub"></span></div>
+            <div class="stat"><span class="stat__label">{T.haceUnAno}</span><span class="stat__value">{cal.haceUnAno ? litro(p, cal.haceUnAno) : "—"}</span><span class="stat__sub"></span></div>
           </div>
           <div>
-            <h2 style="font-size:22px;margin-bottom:12px">{T.tresAnos}</h2>
+            <h2 class="h-sec">{T.tresAnos}</h2>
             <Fragment set:html={graficaLineas([{ nombre: nombre, valores: sCal.valores }, { nombre: nombrePais("EU", p.locale), valores: serie("calefaccion", "EU").valores }], { etiquetas: sCal.fechas.map((f) => mesC(p, f)), formato: (n) => litro(p, n, 2).replace(/[\s\u00a0].*$/, ""), resumen: `${T.tituloCalefaccion(enP)}, ${T.tresAnos}` })} />
             <p class="caption">{T.fuente}</p>
           </div>
@@ -197,7 +197,7 @@ const descSeo =
             const casa = ultimo(cc, k);
             return (
               <div>
-                <h2 style="font-size:22px;margin-bottom:12px">{T.productos[k]}</h2>
+                <h2 class="h-sec">{T.productos[k]}</h2>
                 <div class="table-wrap" tabindex="0" role="region" aria-label={T.productos[k]}>
                   <table class="tabla-precios">
                     <thead><tr><th scope="col">{T.pais}</th><th scope="col" class="num">{T.porLitro}</th><th scope="col" class="num">{nombre}</th></tr></thead>
@@ -230,7 +230,7 @@ const descSeo =
     s === "precios" && vecinos.length > 0 && (
       <section class="section section--white section--tight">
         <div class="wrap wrap--narrow">
-          <h2 style="font-size:22px;margin-bottom:12px">{T.vecinos}</h2>
+          <h2 class="h-sec">{T.vecinos}</h2>
           <div class="table-wrap" tabindex="0" role="region" aria-label={T.vecinos}>
             <table class="tabla-precios">
               <thead><tr><th scope="col">{T.pais}</th><th scope="col" class="num">{T.productos.euro95}</th><th scope="col" class="num">{T.productos.diesel}</th></tr></thead>
@@ -253,11 +253,11 @@ const descSeo =
 
   <section class="section section--white">
     <div class="wrap wrap--narrow">
-      <h2 style="font-size:22px;margin-bottom:12px">{s === "calefaccion" ? T.consejosCalT : T.consejosT}</h2>
+      <h2 class="h-sec">{s === "calefaccion" ? T.consejosCalT : T.consejosT}</h2>
       <ul class="g-consejos">
         {(s === "calefaccion" ? T.consejosCalefaccion : T.consejosCarburante).map((c) => <li>{c}</li>)}
       </ul>
-      <h2 style="font-size:22px;margin:32px 0 12px">{T.preguntasT}</h2>
+      <h2 class="h-sec h-sec--sep">{T.preguntasT}</h2>
       {preguntas.map((q) => (
         <details class="g-faq">
           <summary>{q.p}</summary>
@@ -272,7 +272,7 @@ const descSeo =
   guiasDe(p.lang).length > 0 && (
     <section class="section section--tight">
       <div class="wrap">
-        <h2 style="font-size:24px;margin-bottom:16px">{TITULO_GUIAS[p.lang]}</h2>
+        <h2 class="h-sec">{TITULO_GUIAS[p.lang]}</h2>
         <div class="grid grid--2">
           {guiasDe(p.lang).map((x) => <a class="card card--link" href={urlGuia(x)}><strong>{x.titulo}</strong><span class="muted small">{x.resumen}</span></a>)}
         </div>
@@ -289,18 +289,14 @@ const descSeo =
     gap: 8px;
   }
   .g-faq {
-    border-bottom: 1px solid var(--color-pale-sage);
+    border-bottom: 1px solid var(--color-linea-2);
     padding: 6px 0;
   }
   .g-faq summary {
-    color: var(--color-bark);
+    color: var(--color-tinta);
     cursor: pointer;
   }
   .g-faq p {
     padding: 4px 0 12px 20px;
-  }
-  .btn[aria-current="page"] {
-    background: var(--color-canopy);
-    color: #fff;
   }
 </style>

@@ -63,7 +63,7 @@ const recorta = (t: string, n: number) => (t.length <= n ? t : t.slice(0, t.last
       <p class="breadcrumbs"><a href={urlEuropa(p)}>{T.tituloEuropa}</a> / {nombreD}</p>
       <h1>{T.tituloDestino(enD)}</h1>
       <p class="lead">{lead}</p>
-      {tieneMapas(p) && MAPAS.includes(d) && <div class="btn-row"><a class="btn btn--mint btn--small" href={urlMapa(p, d)}>{TEXTOS_M[p.lang]!.titulo(enD)}</a></div>}
+      {tieneMapas(p) && MAPAS.includes(d) && <div class="btn-row"><a class="btn btn--ambar btn--small" href={urlMapa(p, d)}>{TEXTOS_M[p.lang]!.titulo(enD)}</a></div>}
       <IlusHero tipo={"carburantes"} lang={p.lang} />
     </div>
   </section>
@@ -91,7 +91,7 @@ const recorta = (t: string, n: number) => (t.length <= n ? t : t.slice(0, t.last
       </div>
       <p class="muted">{T.rankDestino(nombreD, puesto, rk.length)}</p>
       <div>
-        <h2 style="font-size:22px;margin-bottom:12px">{T.tresAnos}</h2>
+        <h2 class="h-sec">{T.tresAnos}</h2>
         <Fragment set:html={graficaLineas([{ nombre: nombreD, valores: sD.valores }, { nombre: nombreC, valores: sC.valores }], { etiquetas: sD.fechas.map((f) => mesC(p, f)), formato: (n) => litro(p, n, 2).replace(/[\s\u00a0].*$/, ""), resumen: `${T.tituloDestino(enD)}, ${T.tresAnos}` })} />
         <p class="caption">{T.fuente}</p>
       </div>
@@ -100,7 +100,7 @@ const recorta = (t: string, n: number) => (t.length <= n ? t : t.slice(0, t.last
   <Anuncio tipo="horizontal" seccion />
   <section class="section section--white">
     <div class="wrap wrap--narrow">
-      <h2 style="font-size:22px;margin-bottom:12px">{T.preguntasT}</h2>
+      <h2 class="h-sec">{T.preguntasT}</h2>
       {preguntas.map((q) => (
         <details class="g-faq">
           <summary>{q.p}</summary>
@@ -127,11 +127,11 @@ const recorta = (t: string, n: number) => (t.length <= n ? t : t.slice(0, t.last
 
 <style>
   .g-faq {
-    border-bottom: 1px solid var(--color-pale-sage);
+    border-bottom: 1px solid var(--color-linea-2);
     padding: 6px 0;
   }
   .g-faq summary {
-    color: var(--color-bark);
+    color: var(--color-tinta);
     cursor: pointer;
   }
   .g-faq p {

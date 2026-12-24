@@ -37,6 +37,13 @@ import { absoluta } from "../../lib/datos";
         <li>No envíes facturas, DNI ni otros datos personales por correo: no los necesitamos.</li>
       </ul>
 
+      <h2 id="publicidad">Promociónate en {SITIO.nombre}</h2>
+      <p>Si tienes una empresa de energía, de carburantes o del motor y quieres aparecer en la web, <a href={`mailto:${SITIO.correo}?subject=${encodeURIComponent(`Publicidad en ${SITIO.nombre}`)}`}>escríbenos un correo</a> con tu empresa, los países que te interesan y qué quieres promocionar. Te contestamos con los espacios disponibles y los precios.</p>
+      <ul>
+        <li>Todo lo que se paga lleva siempre la etiqueta «Publicidad».</li>
+        <li>No cambia los precios que enseñamos ni el orden de ninguna lista.</li>
+      </ul>
+
       <h2>Datos del responsable</h2>
       <ul>
         <li><strong>Titular:</strong> {SITIO.titular}</li>

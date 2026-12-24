@@ -1,6 +1,6 @@
 // Mapa de gasolineras en el navegador (MapLibre + teselas de OpenFreeMap, gratis y sin clave). Carga el JSON del
-// país y pinta cada gasolinera con la insignia de su marca dentro de un aro del color de su precio (verde barato,
-// rojo caro). Tiene buscador de localidades y direcciones, y tres listas: las más baratas de lo que se ve, las
+// país y pinta cada gasolinera con la insignia de su marca dentro de un aro del color de su precio (ámbar barato,
+// marrón oscuro caro). Tiene buscador de localidades y direcciones, y tres listas: las más baratas de lo que se ve, las
 // más cercanas (a ti o al sitio buscado) y las que pillan de camino en una ruta (calculada con OSRM sobre
 // OpenStreetMap). En el móvil se abre a pantalla completa, como una aplicación.
 
@@ -334,14 +334,14 @@ function iniciar(raiz: HTMLElement, cfg: Config) {
         "text-offset": [0, -2.4],
         "symbol-sort-key": ["get", "p"],
       },
-      paint: { "text-color": "#1d2b25", "text-halo-color": "#ffffff", "text-halo-width": 1.8, "text-opacity": opacidad as never },
+      paint: { "text-color": "#24160f", "text-halo-color": "#ffffff", "text-halo-width": 1.8, "text-opacity": opacidad as never },
     });
     mapa.addLayer({
       id: "elegida",
       type: "circle",
       source: "gasolineras",
       filter: ["==", ["get", "i"], -1],
-      paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 10, 11.5, 19, 15, 22], "circle-color": "rgba(0,0,0,0)", "circle-stroke-color": "#104336", "circle-stroke-width": 3 },
+      paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 10, 11.5, 19, 15, 22], "circle-color": "rgba(0,0,0,0)", "circle-stroke-color": "#a8452a", "circle-stroke-width": 3 },
     });
     // Con el dedo no se acierta al píxel: se busca la gasolinera más cercana en un margen alrededor del toque.
     mapa.on("click", (ev) => {
@@ -367,9 +367,9 @@ function iniciar(raiz: HTMLElement, cfg: Config) {
   }
 
   const COLORES: [number, number, number][] = [
-    [0x1a, 0x98, 0x50],
-    [0xf2, 0xc9, 0x4c],
-    [0xd7, 0x30, 0x27],
+    [0xf0, 0xa4, 0x2a],
+    [0xe0, 0x5a, 0x0c],
+    [0x7a, 0x24, 0x0b],
   ];
   /** Mismo degradado que el mapa, para las listas y la ventanita. */
   function colorPrecio(p: number): string {
@@ -400,7 +400,7 @@ function iniciar(raiz: HTMLElement, cfg: Config) {
     const q90 = Math.max(q(0.9), q50 + 0.001);
     escala = { q10, q50, q90 };
     actualizarFuente();
-    mapa.setPaintProperty("gasolineras", "circle-color", ["interpolate", ["linear"], ["get", "p"], q10, "#1a9850", q50, "#f2c94c", q90, "#d73027"]);
+    mapa.setPaintProperty("gasolineras", "circle-color", ["interpolate", ["linear"], ["get", "p"], q10, "#e6ad5c", q50, "#cf6540", q90, "#6f2a1a"]);
     leyenda.querySelector("[data-min]")!.textContent = euros(q10);
     leyenda.querySelector("[data-max]")!.textContent = euros(q90);
     leyenda.hidden = !visibles.length;
@@ -879,7 +879,7 @@ function iniciar(raiz: HTMLElement, cfg: Config) {
           if (modo === "cerca") listar();
         } else {
           // Pueblo sin gasolineras: se marca en el mapa y se enseñan las más cercanas, con su distancia.
-          sitio = new maplibregl.Marker({ color: "#104336", scale: 0.8 }).setLngLat(ref.c).addTo(mapa);
+          sitio = new maplibregl.Marker({ color: "#a8452a", scale: 0.8 }).setLngLat(ref.c).addTo(mapa);
           raiz.classList.remove("mapa--plegado");
           cerca(false);
         }

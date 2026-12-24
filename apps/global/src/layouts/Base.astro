@@ -17,8 +17,9 @@ import { zonasDe, urlZonas } from "../lib/zonas";
 import { TEXTOS, type Idioma } from "../lib/textos";
 import { codigoAdsense, clienteAdsense, cuentaAdsense } from "../lib/anuncios-html.mjs";
 import { TELEGRAM_URL } from "../config";
-// La fuente del texto (alfabeto latino básico) se pide junto al HTML, sin esperar a la hoja de estilos.
+// Las fuentes del texto y de los titulares (alfabeto latino básico) se piden junto al HTML, sin esperar a la hoja de estilos.
 import fuente from "@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2?url";
+import fuenteTitular from "@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url";
 
 interface Props {
   titulo: string;
@@ -29,8 +30,6 @@ interface Props {
   schema?: Record<string, unknown> | Record<string, unknown>[];
   alternativas?: { lang: string; href: string }[];
   anuncioFinal?: boolean;
-  /** Sin el anuncio anclado abajo de los anuncios automáticos (en el mapa tapaba la lista de gasolineras). */
-  sinAnclado?: boolean;
   noindex?: boolean;
   /** Migas de pan para Google: [nombre, ruta] y la última sin ruta. */
   migas?: [string, string?][];
@@ -39,7 +38,7 @@ interface Props {
   /** Ruta pública si no es la del fichero (versiones del día siguiente que sirve el Worker). */
   ruta?: string;
 }
-const { titulo, descripcion, lang, locale = "en", schema, alternativas = [], anuncioFinal = true, sinAnclado = false, noindex = false, migas = [], canonica, ruta: rutaPublica } = Astro.props;
+const { titulo, descripcion, lang, locale = "en", schema, alternativas = [], anuncioFinal = true, noindex = false, migas = [], canonica, ruta: rutaPublica } = Astro.props;
 const canonical = new URL(canonica ?? rutaPublica ?? Astro.url.pathname, SITIO.url).href;
 const esquemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [];
 if (migas.length)
@@ -49,6 +48,7 @@ if (migas.length)
     itemListElement: migas.map(([nombre, r], i) => ({ "@type": "ListItem", position: i + 1, name: nombre, ...(r ? { item: absoluta(r) } : {}) })),
   });
 const L = TEXTOS[lang];
+const adsense = codigoAdsense(import.meta.env.DEV);
 const ruta = rutaPublica ?? Astro.url.pathname;
 const PRERENDER = { prerender: [{ where: { and: [{ href_matches: "/*" }, { not: { href_matches: "/data/*" } }, { not: { selector_matches: "[rel~=nofollow]" } }] }, eagerness: "moderate" }] };
 
@@ -67,8 +67,10 @@ const tieneLuz = sec && MERCADOS.some((m) => m.pais.cc === sec.cc && m.principal
 const menu: { href: string; t: string; activo: boolean; externo?: boolean }[] = !sec
   ? []
   : [
-      ...(tieneLuz ? [{ href: `/${sec.cc}/`, t: Ls.precio, activo: false }] : sec.cc === "es" ? [{ href: SITIO.espana, t: Ls.precio, activo: false, externo: true }] : []),
+      ...(tieneLuz ? [{ href: `/${sec.cc}/`, t: Ls.precio, activo: false }] : []),
       ...(PAISES_C.includes(sec) ? [{ href: urlPrecios(sec), t: Ls.carburantes, activo: ruta.startsWith(urlPrecios(sec)) || ruta.includes("/gasolineras-baratas/") || (!!zonasDe(sec) && ruta.startsWith(urlZonas(zonasDe(sec)!))) || /\/precio-(gasoil|glp)-hoy\//.test(ruta) || ruta.startsWith(`/${sec.cc}/${textosC(sec).slugCalefaccion}/`) }] : []),
+      // En España mandan los carburantes: la luz (en la otra web) va después.
+      ...(sec.cc === "es" ? [{ href: SITIO.espana, t: Ls.precio, activo: false, externo: true }] : []),
       ...(tieneMapas(sec) ? [{ href: urlMapa(sec), t: TEXTOS_M[sec.lang]!.boton, activo: ruta.startsWith(urlMapa(sec)) }] : []),
       ...(PAISES_C.includes(sec) ? [{ href: urlEuropa(sec), t: textosC(sec).tituloEuropa, activo: ruta.startsWith(urlEuropa(sec)) }] : []),
       ...(guiaCc ? [{ href: urlGuias(guiaCc), t: TITULO_GUIAS[sec.lang], activo: ruta.includes("/guide/") }] : []),
@@ -91,16 +93,17 @@ const paisesMenu = PAISES.filter((p) => PAISES_CON_DATOS.includes(p) || p.cc ===
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{tituloCompleto}</title>
     <link rel="preload" href={fuente} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={fuenteTitular} as="font" type="font/woff2" crossorigin />
     <meta name="description" content={descripcionPais} />
     {/* Las páginas noindex (la 404) no llevan canónica: apuntaría a una URL que no existe. */}
     {!noindex && <link rel="canonical" href={canonical} />}
     {noindex && <meta name="robots" content="noindex" />}
     {alternativas.map((a) => <link rel="alternate" hreflang={a.lang} href={a.href} />)}
-    <link rel="icon" href="/favicon.ico?v=3" sizes="32x32" />
-    <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico?v=4" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg?v=4" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="theme-color" content="#EA580C" />
+    <meta name="theme-color" content="#E69570" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content={locale.replace("-", "_")} />
     <meta property="og:site_name" content={SITIO.nombre} />
@@ -114,8 +117,8 @@ const paisesMenu = PAISES.filter((p) => PAISES_CON_DATOS.includes(p) || p.cc ===
     <script is:inline type="speculationrules" set:html={JSON.stringify(PRERENDER)} />
     {esquemas.length > 0 && <script type="application/ld+json" set:html={JSON.stringify(esquemas.length === 1 ? esquemas[0] : esquemas)} />}
     {cuentaAdsense() && <meta name="google-adsense-account" content={cuentaAdsense()} />}
-    {codigoAdsense() && <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js${sinAnclado ? "" : `?client=${clienteAdsense()}`}`} crossorigin="anonymous" />}
-    {codigoAdsense() && sinAnclado && <script is:inline define:vars={{ cliente: clienteAdsense() }}>(window.adsbygoogle = window.adsbygoogle || []).push({ google_ad_client: cliente, enable_page_level_ads: true, overlays: { bottom: true } });</script>}
+    {/* Si el script no carga (bloqueador), se quitan los huecos en vez de dejarlos vacíos. */}
+    {adsense && <script is:inline async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${clienteAdsense()}`} crossorigin="anonymous" onerror="document.documentElement.classList.add('sin-anuncios')" />}
   </head>
   <body>
     <a class="sr-only" href="#contenido">Skip to content</a>
@@ -123,7 +126,7 @@ const paisesMenu = PAISES.filter((p) => PAISES_CON_DATOS.includes(p) || p.cc ===
       <div class="wrap nav__in g-nav">
         <a href={sec ? `/${sec.cc}/` : "/"} class="g-logo" aria-label={`${SITIO.nombre}, ${sec ? sec.nombre : "home"}`}><Logo /></a>
         <details class="g-selector">
-          <summary aria-label="Country / language"><span aria-hidden="true">🌐</span> {sec ? sec.cc.toUpperCase() : "EN"} <span aria-hidden="true" class="g-flecha">▾</span></summary>
+          <summary aria-label="Country / language"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="6.5" /><path d="M1.5 8h13M8 1.5c4 4 4 9 0 13M8 1.5c-4 4-4 9 0 13" /></svg> {sec ? sec.cc.toUpperCase() : "EN"} <span aria-hidden="true" class="g-flecha">▾</span></summary>
           <ul>
             {paisesMenu.map((p) => (
               <li>
@@ -198,7 +201,7 @@ const paisesMenu = PAISES.filter((p) => PAISES_CON_DATOS.includes(p) || p.cc ===
         </div>
         <p class="pie__legal">
           {`${L.aviso} ${L.fuente}${lang === "fr" ? " : " : ": "}ENTSO-E · Bundesnetzagentur | SMARD.de (CC BY 4.0) · ${lang === "en" ? "European Commission" : "EU"} · ${lang === "de" ? "EZB" : lang === "fr" ? "BCE" : lang === "it" ? "BCE" : lang === "pt" ? "BCE" : "ECB"}. © ${new Date().getFullYear()} ${SITIO.nombre}`}
-          {codigoAdsense() && <> · <a href="/legal/" data-preferencias-privacidad>Privacy settings</a></>}
+          {adsense && <> · <a href="/legal/" data-preferencias-privacidad>Privacy settings</a></>}
         </p>
       </div>
     </footer>
@@ -212,7 +215,7 @@ const paisesMenu = PAISES.filter((p) => PAISES_CON_DATOS.includes(p) || p.cc ===
       });
     </script>
     {
-      codigoAdsense() && (
+      adsense && (
         <script is:inline>
           document.addEventListener("click", function (e) {
             var a = e.target.closest && e.target.closest("[data-preferencias-privacidad]");
@@ -226,7 +229,7 @@ const paisesMenu = PAISES.filter((p) => PAISES_CON_DATOS.includes(p) || p.cc ===
       )
     }
     {
-      codigoAdsense() && (
+      adsense && (
         <script is:inline>
           document.querySelectorAll("ins.adsbygoogle:not([data-adsbygoogle-status])").forEach(function () {
             (window.adsbygoogle = window.adsbygoogle || []).push({});
@@ -276,8 +279,8 @@ const paisesMenu = PAISES.filter((p) => PAISES_CON_DATOS.includes(p) || p.cc ===
     font-weight: 600;
     padding: 6px 12px;
     border-radius: var(--radius-buttons);
-    border: 1px solid var(--color-pale-sage);
-    color: var(--color-bark);
+    border: 1px solid var(--color-linea-2);
+    color: var(--color-tinta);
     user-select: none;
   }
   .g-selector summary::-webkit-details-marker {
@@ -290,7 +293,7 @@ const paisesMenu = PAISES.filter((p) => PAISES_CON_DATOS.includes(p) || p.cc ===
     gap: 6px;
   }
   .g-selector[open] summary {
-    border-color: #ea580c;
+    border-color: var(--color-naranja);
   }
   .g-flecha {
     font-size: 11px;
@@ -304,10 +307,10 @@ const paisesMenu = PAISES.filter((p) => PAISES_CON_DATOS.includes(p) || p.cc ===
     padding: 6px;
     list-style: none;
     min-width: 220px;
-    background: var(--color-sheet-white);
-    border: 1px solid var(--color-pale-sage);
+    background: var(--color-papel);
+    border: 1px solid var(--color-linea-2);
     border-radius: var(--radius-cards);
-    box-shadow: 0 10px 30px rgba(16, 67, 54, 0.15);
+    box-shadow: 0 10px 30px rgba(74, 32, 10, 0.15);
     display: grid;
     gap: 2px;
   }
@@ -318,23 +321,23 @@ const paisesMenu = PAISES.filter((p) => PAISES_CON_DATOS.includes(p) || p.cc ===
     padding: 8px 10px;
     border-radius: 8px;
     text-decoration: none;
-    color: var(--color-bark);
+    color: var(--color-tinta);
     font-size: 15px;
   }
   .g-selector a:hover,
   .g-selector a[aria-current="page"] {
-    background: var(--color-sage-mist);
+    background: var(--color-tinte);
   }
   .g-cc {
     font-size: 12px;
     font-weight: 700;
-    color: var(--color-slate);
+    color: var(--color-texto-2);
     width: 22px;
   }
   /* Menú de la sección del país */
   .g-menu {
-    border-top: 1px solid var(--color-pale-sage);
-    background: var(--color-sheet-white);
+    border-top: 1px solid var(--color-linea-2);
+    background: var(--color-papel);
   }
   .g-menu__in {
     display: flex;
@@ -350,18 +353,18 @@ const paisesMenu = PAISES.filter((p) => PAISES_CON_DATOS.includes(p) || p.cc ===
     white-space: nowrap;
     padding: 10px 12px;
     font-size: 15px;
-    color: var(--color-bark);
+    color: var(--color-tinta);
     text-decoration: none;
     border-bottom: 3px solid transparent;
   }
   .g-menu a:hover {
-    color: var(--color-ink);
-    border-bottom-color: var(--color-pale-sage);
+    color: var(--color-tinta-fuerte);
+    border-bottom-color: var(--color-linea-2);
   }
   .g-menu a[aria-current="page"] {
-    color: var(--color-ink);
+    color: var(--color-tinta-fuerte);
     font-weight: 600;
-    border-bottom-color: #ea580c;
+    border-bottom-color: var(--color-naranja);
   }
 </style>
 

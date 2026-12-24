@@ -65,14 +65,13 @@ const serie = [...todos].reverse();
       <section class="section section--tight">
         <div class="wrap stack" style="--stack:32px">
           <div class="grid grid--4 stats">
-            <div class="stat"><span class="stat__label">{T.mediaMes}</span><span class="stat__value" style="font-size:26px">{valor(f, x.media)}</span><span class="stat__sub">{x.dias} {T.dias}</span></div>
-            <div class="stat"><span class="stat__label">{T.diaMasBarato}</span><span class="stat__value" style="font-size:26px">{valor(f, x.barato.media)}</span><span class="stat__sub">{enlaceDia(x.barato.fecha) ? <a href={enlaceDia(x.barato.fecha)}>{fechaLocal(x.barato.fecha, m.pais.locale)}</a> : fechaLocal(x.barato.fecha, m.pais.locale)}</span></div>
-            <div class="stat"><span class="stat__label">{T.diaMasCaro}</span><span class="stat__value" style="font-size:26px">{valor(f, x.caro.media)}</span><span class="stat__sub">{enlaceDia(x.caro.fecha) ? <a href={enlaceDia(x.caro.fecha)}>{fechaLocal(x.caro.fecha, m.pais.locale)}</a> : fechaLocal(x.caro.fecha, m.pais.locale)}</span></div>
-            <div class="stat"><span class="stat__label">{anterior ? T.vsMesAnterior : T.vsAnoAnterior}</span><span class="stat__value" style="font-size:26px">{anterior ? cambio(x.media, anterior.media) : anoAntes ? cambio(x.media, anoAntes.media) : "—"}</span><span class="stat__sub">{anterior ? `${nm(anterior)}${sep}${valor(f, anterior.media)}` : ""}{anoAntes ? ` · ${T.vsAnoAnterior}${sep}${valor(f, anoAntes.media)}` : ""}</span></div>
+            <div class="stat"><span class="stat__label">{T.mediaMes}</span><span class="stat__value">{valor(f, x.media)}</span><span class="stat__sub">{x.dias} {T.dias}</span></div>
+            <div class="stat"><span class="stat__label">{T.diaMasBarato}</span><span class="stat__value">{valor(f, x.barato.media)}</span><span class="stat__sub">{enlaceDia(x.barato.fecha) ? <a href={enlaceDia(x.barato.fecha)}>{fechaLocal(x.barato.fecha, m.pais.locale)}</a> : fechaLocal(x.barato.fecha, m.pais.locale)}</span></div>
+            <div class="stat"><span class="stat__label">{T.diaMasCaro}</span><span class="stat__value">{valor(f, x.caro.media)}</span><span class="stat__sub">{enlaceDia(x.caro.fecha) ? <a href={enlaceDia(x.caro.fecha)}>{fechaLocal(x.caro.fecha, m.pais.locale)}</a> : fechaLocal(x.caro.fecha, m.pais.locale)}</span></div>
+            <div class="stat"><span class="stat__label">{anterior ? T.vsMesAnterior : T.vsAnoAnterior}</span><span class="stat__value">{anterior ? cambio(x.media, anterior.media) : anoAntes ? cambio(x.media, anoAntes.media) : "—"}</span><span class="stat__sub">{anterior ? `${nm(anterior)}${sep}${valor(f, anterior.media)}` : ""}{anoAntes ? ` · ${T.vsAnoAnterior}${sep}${valor(f, anoAntes.media)}` : ""}</span></div>
           </div>
-          <Anuncio tipo="horizontal" />
           <div>
-            <h2 style="font-size:22px;margin-bottom:12px">{T.perfilT}</h2>
+            <h2 class="h-sec">{T.perfilT}</h2>
             <Fragment set:html={graficaLineas([{ nombre: nm(x), valores: x.perfil }], { etiquetas: Array.from({ length: 24 }, (_, h) => L.reloj(h)), formato: (v) => valor(f, v).replace(/[\s\u00a0].*$/, ""), resumen: `${T.perfilT}, ${nm(x)}` })} />
             <p class="caption">{f.unidad}</p>
           </div>
@@ -140,14 +139,14 @@ const serie = [...todos].reverse();
 <style>
   .tf-de {
     font-weight: 300;
-    color: var(--color-slate);
+    color: var(--color-texto-2);
   }
   .g-faq {
-    border-bottom: 1px solid var(--color-pale-sage);
+    border-bottom: 1px solid var(--color-linea-2);
     padding: 6px 0;
   }
   .g-faq summary {
-    color: var(--color-bark);
+    color: var(--color-tinta);
     cursor: pointer;
   }
   .g-faq p {

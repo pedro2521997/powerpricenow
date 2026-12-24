@@ -76,7 +76,7 @@ const titulo = g ? `Gasolineras baratas en ${p.nombre} hoy: gasolina desde ${eur
       {
         g && (
           <div>
-            <h2 style="font-size:24px;margin-bottom:12px">Gasolina 95 más barata en {p.nombre}</h2>
+            <h2 class="h-sec">Gasolina 95 más barata en {p.nombre}</h2>
             <TablaEstaciones estaciones={masBaratas(p.estaciones, "g95", 10)} productos={["g95", "diesel"]} municipio caption={`Gasolina más barata en ${p.nombre}`} />
           </div>
         )
@@ -92,7 +92,7 @@ const titulo = g ? `Gasolineras baratas en ${p.nombre} hoy: gasolina desde ${eur
       {
         d && (
           <div>
-            <h2 style="font-size:24px;margin-bottom:12px">Diésel más barato en {p.nombre}</h2>
+            <h2 class="h-sec">Diésel más barato en {p.nombre}</h2>
             <TablaEstaciones estaciones={masBaratas(p.estaciones, "diesel", 10)} productos={["diesel", "g95"]} municipio caption={`Diésel más barato en ${p.nombre}`} />
           </div>
         )
@@ -100,7 +100,7 @@ const titulo = g ? `Gasolineras baratas en ${p.nombre} hoy: gasolina desde ${eur
       {
         munis.length > 0 && (
           <div>
-            <h2 style="font-size:24px;margin-bottom:12px">Precio por municipio</h2>
+            <h2 class="h-sec">Precio por municipio</h2>
             {masBaratoG && <p class="muted" style="margin-bottom:12px">El municipio con la gasolina más barata de media es {masBaratoG.m.nombre} ({eurL(masBaratoG.g!.media)}).</p>}
             <div class="table-wrap" tabindex="0" role="region" aria-label="Municipios">
               <table class="tabla-precios">
@@ -128,7 +128,7 @@ const titulo = g ? `Gasolineras baratas en ${p.nombre} hoy: gasolina desde ${eur
     diaria.filter((x) => x.valor !== null).length > 6 && (
       <section class="section section--tight">
         <div class="wrap wrap--narrow">
-          <h2 style="font-size:22px;margin-bottom:12px">Evolución en {p.nombre}</h2>
+          <h2 class="h-sec">Evolución en {p.nombre}</h2>
           <Fragment set:html={graficaLineas([{ nombre: "Gasolina 95", valores: diaria.map((x) => x.valor) }, { nombre: "Diésel", valores: diariaD.map((x) => x.valor) }], { etiquetas: diaria.map((x) => fechaMedia(x.fecha).replace(/ de \d{4}$/, "")), formato: (n) => n.toFixed(3).replace(".", ","), resumen: `Precio medio diario en ${p.nombre}` })} />
         </div>
       </section>
@@ -139,7 +139,7 @@ const titulo = g ? `Gasolineras baratas en ${p.nombre} hoy: gasolina desde ${eur
 
   <section class="section section--white section--tight">
     <div class="wrap wrap--narrow">
-      <h2 style="font-size:24px;margin-bottom:12px">Preguntas frecuentes</h2>
+      <h2 class="h-sec">Preguntas frecuentes</h2>
       {preguntas.map((q) => (
         <details class="faq-c">
           <summary>{q.p}</summary>
@@ -158,11 +158,11 @@ const titulo = g ? `Gasolineras baratas en ${p.nombre} hoy: gasolina desde ${eur
 
 <style>
   .faq-c {
-    border-bottom: 1px solid var(--color-pale-sage);
+    border-bottom: 1px solid var(--color-linea-2);
     padding: 6px 0;
   }
   .faq-c summary {
-    color: var(--color-bark);
+    color: var(--color-tinta);
   }
   .faq-c p {
     padding: 4px 0 12px 20px;

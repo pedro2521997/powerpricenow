@@ -1,4 +1,4 @@
-// Símbolo de la web y todos sus iconos, a partir de un único dibujo: «P» sobre naranja y punto amarillo (el precio de ahora).
+// Símbolo de la web y todos sus iconos, a partir de un único dibujo: «P» sobre naranja y punto crema (el precio de ahora).
 // Escribe en apps/global/public/: favicon.svg, favicon.ico (32 y 48), apple-touch-icon.png (180), icono-192.png,
 // icono-512.png (a sangre, para iOS y Android) y logo.png (512, para Google y redes sociales).
 // El componente del logotipo (apps/global/src/components/Logo.astro) lleva el mismo dibujo: si cambia aquí, hay que cambiarlo allí.
@@ -10,9 +10,9 @@ import { writeFileSync } from "node:fs";
 
 const MARCAS = {
   global: {
-    defs: `<defs><linearGradient id="ppn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F97316"/><stop offset="1" stop-color="#C2410C"/></linearGradient></defs>`,
+    defs: `<defs><linearGradient id="ppn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E28A64"/><stop offset="1" stop-color="#B04E30"/></linearGradient></defs>`,
     fondo: "url(#ppn)",
-    dibujo: `<path d="M17 35.5V12.5H25.5a7.75 7.75 0 0 1 0 15.5H17" fill="none" stroke="#fff" stroke-width="6.5" stroke-linejoin="round"/><circle cx="33.5" cy="33.5" r="4.2" fill="#FDE047"/>`,
+    dibujo: `<path d="M17 35.5V12.5H25.5a7.75 7.75 0 0 1 0 15.5H17" fill="none" stroke="#fff" stroke-width="6.5" stroke-linejoin="round"/><circle cx="33.5" cy="33.5" r="4.2" fill="#FBE3AE"/>`,
   },
 };
 

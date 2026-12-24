@@ -20,7 +20,7 @@ export function barrasApiladas(horas: Partial<Record<Grupo, (number | null)[]>>,
       barras += `<rect x="${(m.izq + h * ancho + 1).toFixed(1)}" y="${y.toFixed(1)}" width="${(ancho - 2).toFixed(1)}" height="${alto.toFixed(1)}" fill="${COLOR_GRUPO[g]}"><title>${String(h).padStart(2, "0")}:00 · ${nombres[g].charAt(0).toUpperCase()}${nombres[g].slice(1)}: ${Math.round(v).toLocaleString(locale)} MW</title></rect>`;
     }
   }
-  const ejeX = [0, 6, 12, 18, 23].map((h) => `<text x="${(m.izq + h * ancho + ancho / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="12" fill="var(--color-slate)">${String(h).padStart(2, "0")}:00</text>`).join("");
+  const ejeX = [0, 6, 12, 18, 23].map((h) => `<text x="${(m.izq + h * ancho + ancho / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="12" fill="var(--color-texto-2)">${String(h).padStart(2, "0")}:00</text>`).join("");
   return `<figure class="g-svg"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${resumen.replace(/"/g, "&quot;")}" style="width:100%;height:auto">${barras}${ejeX}</svg></figure>`;
 }
 

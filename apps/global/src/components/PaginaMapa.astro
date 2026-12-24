@@ -91,7 +91,7 @@ const provincias: { nombre: string; href: string }[] =
 const tituloProvincias = z ? z.T.regionesT : "Gasolineras baratas por provincia";
 ---
 
-<Base titulo={tituloSeo} descripcion={descSeo} lang={p.lang} locale={p.locale} schema={esquemaFaq(preguntas)} alternativas={alternativasMapa(cc)} sinAnclado>
+<Base titulo={tituloSeo} descripcion={descSeo} lang={p.lang} locale={p.locale} schema={esquemaFaq(preguntas)} alternativas={alternativasMapa(cc)}>
   {/* Las gasolineras se empiezan a descargar con el HTML, a la vez que el código del mapa. */}
   <link slot="head" rel="preload" href={urlDatos(cc)} as="fetch" crossorigin="anonymous" />
   <section class="hero hero--compacto">
@@ -190,15 +190,15 @@ const tituloProvincias = z ? z.T.regionesT : "Gasolineras baratas por provincia"
   <section class="section section--white section--tight">
     <div class="wrap stack" style="--stack:32px">
       <div class="grid grid--4 stats">
-        <div class="stat"><span class="stat__label">{T.statN}</span><span class="stat__value" style="font-size:28px">{nf(0).format(d.e.length)}</span><span class="stat__sub"></span></div>
-        <div class="stat"><span class="stat__label">{T.statMedia(T.comb[G])}</span><span class="stat__value" style="font-size:28px">{litro(rG.media)}</span><span class="stat__sub">{T.statMin(T.comb[G])}{sep}{litro(rG.min)}</span></div>
-        <div class="stat"><span class="stat__label">{T.statMedia(T.comb[D])}</span><span class="stat__value" style="font-size:28px">{litro(rD.media)}</span><span class="stat__sub">{T.statMin(T.comb[D])}{sep}{litro(rD.min)}</span></div>
-        {au && au.a > au.r && <div class="stat"><span class="stat__label">{T.comb[D]} · {T.autopista}</span><span class="stat__value" style="font-size:28px">{litro(au.a)}</span><span class="stat__sub">+{pct(au.a / au.r - 1)}</span></div>}
+        <div class="stat"><span class="stat__label">{T.statN}</span><span class="stat__value">{nf(0).format(d.e.length)}</span><span class="stat__sub"></span></div>
+        <div class="stat"><span class="stat__label">{T.statMedia(T.comb[G])}</span><span class="stat__value">{litro(rG.media)}</span><span class="stat__sub">{T.statMin(T.comb[G])}{sep}{litro(rG.min)}</span></div>
+        <div class="stat"><span class="stat__label">{T.statMedia(T.comb[D])}</span><span class="stat__value">{litro(rD.media)}</span><span class="stat__sub">{T.statMin(T.comb[D])}{sep}{litro(rD.min)}</span></div>
+        {au && au.a > au.r && <div class="stat"><span class="stat__label">{T.comb[D]} · {T.autopista}</span><span class="stat__value">{litro(au.a)}</span><span class="stat__sub">+{pct(au.a / au.r - 1)}</span></div>}
       </div>
       <div class="grid grid--2" style="gap:32px">
         {tablas.map(({ k, filas }) => (
           <div style="min-width:0">
-            <h2 style="font-size:20px;margin-bottom:12px">{T.baratasT(T.comb[k], T.combArt[k], enX)}</h2>
+            <h2 class="h-sec">{T.baratasT(T.comb[k], T.combArt[k], enX)}</h2>
             <div class="table-wrap" tabindex="0" role="region" aria-label={T.baratasT(T.comb[k], T.combArt[k], enX)}>
               <table class="tabla-precios">
                 <thead><tr><th scope="col">{T.colEstacion}</th><th scope="col">{T.colLugar}</th><th scope="col" class="num">{T.colPrecio}</th></tr></thead>
@@ -222,7 +222,7 @@ const tituloProvincias = z ? z.T.regionesT : "Gasolineras baratas por provincia"
     provincias.length > 0 && (
       <section class="section section--tight">
         <div class="wrap">
-          <h2 style="font-size:22px;margin-bottom:12px">{z ? <a href={urlZonas(z)}>{tituloProvincias}</a> : tituloProvincias}</h2>
+          <h2 class="h-sec">{z ? <a href={urlZonas(z)}>{tituloProvincias}</a> : tituloProvincias}</h2>
           <ul class="mapa-provincias">
             {provincias.map((x) => <li><a href={x.href}>{x.nombre}</a></li>)}
           </ul>
@@ -233,7 +233,7 @@ const tituloProvincias = z ? z.T.regionesT : "Gasolineras baratas por provincia"
 
   <section class="section section--white">
     <div class="wrap wrap--narrow">
-      <h2 style="font-size:22px;margin-bottom:12px">{textosC(p).preguntasT}</h2>
+      <h2 class="h-sec">{textosC(p).preguntasT}</h2>
       {preguntas.map((q) => (
         <details class="g-faq">
           <summary>{q.p}</summary>
@@ -243,7 +243,7 @@ const tituloProvincias = z ? z.T.regionesT : "Gasolineras baratas por provincia"
       {
         (otros.length > 0 || enlaceFuel) && (
           <>
-            <h2 style="font-size:22px;margin:32px 0 12px">{T.otrosMapas}</h2>
+            <h2 class="h-sec h-sec--sep">{T.otrosMapas}</h2>
             <div class="btn-row">
               {otros.map((x) => <a class="btn btn--ghost btn--small" href={urlMapa(p, x)}>{nombrePais(x, p.locale)}</a>)}
               {enlaceFuel && <a class="btn btn--ghost btn--small" href={enlaceFuel}>{L.carburantes}</a>}
@@ -289,7 +289,7 @@ const tituloProvincias = z ? z.T.regionesT : "Gasolineras baratas por provincia"
     font: inherit;
     font-size: 14px;
     font-weight: 600;
-    color: var(--color-canopy);
+    color: var(--color-brasa);
     background: none;
     border: 0;
     cursor: pointer;
@@ -310,7 +310,7 @@ const tituloProvincias = z ? z.T.regionesT : "Gasolineras baratas por provincia"
     padding: 8px 18px;
     border: 0;
     border-radius: var(--radius-pills);
-    background: var(--color-canopy);
+    background: var(--color-brasa);
     font: inherit;
     font-size: 15px;
     font-weight: var(--font-weight-bold);
@@ -330,10 +330,10 @@ const tituloProvincias = z ? z.T.regionesT : "Gasolineras baratas por provincia"
     margin: 0;
     padding: 4px;
     list-style: none;
-    background: var(--color-sheet-white);
-    border: 1px solid var(--color-pale-sage);
+    background: var(--color-papel);
+    border: 1px solid var(--color-linea-2);
     border-radius: var(--radius-cards);
-    box-shadow: 0 8px 24px rgba(16, 67, 54, 0.15);
+    box-shadow: 0 8px 24px rgba(74, 32, 10, 0.15);
     max-height: 320px;
     overflow-y: auto;
   }
@@ -345,15 +345,15 @@ const tituloProvincias = z ? z.T.regionesT : "Gasolineras baratas por provincia"
     justify-content: space-between;
     gap: 12px;
     font-size: 15px;
-    color: var(--color-bark);
+    color: var(--color-tinta);
   }
   .mapa__resultados :global(li[aria-selected="true"]),
   .mapa__resultados :global(li:hover) {
-    background: var(--color-sage-mist);
+    background: var(--color-tinte);
   }
   .mapa__resultados :global(.cab) {
     font-size: 12px;
-    color: var(--color-slate);
+    color: var(--color-texto-2);
     text-transform: uppercase;
     letter-spacing: 0.04em;
     cursor: default;
@@ -361,7 +361,7 @@ const tituloProvincias = z ? z.T.regionesT : "Gasolineras baratas por provincia"
     padding: 6px 10px 2px;
   }
   .mapa__resultados :global(small) {
-    color: var(--color-slate);
+    color: var(--color-texto-2);
     white-space: nowrap;
   }
   .mapa__combustibles {
@@ -376,15 +376,15 @@ const tituloProvincias = z ? z.T.regionesT : "Gasolineras baratas por provincia"
     font-size: 14px;
     padding: 7px 14px;
     border-radius: var(--radius-pills);
-    border: 1px solid var(--color-pale-sage);
-    background: var(--color-sheet-white);
-    color: var(--color-bark);
+    border: 1px solid var(--color-linea-2);
+    background: var(--color-papel);
+    color: var(--color-tinta);
     cursor: pointer;
     white-space: nowrap;
   }
   .mapa__chip[aria-pressed="true"] {
-    background: var(--color-canopy);
-    border-color: var(--color-canopy);
+    background: var(--color-brasa);
+    border-color: var(--color-brasa);
     color: #fff;
   }
   .mapa__cuerpo {
@@ -398,7 +398,7 @@ const tituloProvincias = z ? z.T.regionesT : "Gasolineras baratas por provincia"
     min-height: 380px;
     border-radius: var(--radius-cards);
     overflow: hidden;
-    background: var(--color-sage-mist);
+    background: var(--color-tinte);
   }
   .mapa__estado {
     position: absolute;
@@ -409,10 +409,10 @@ const tituloProvincias = z ? z.T.regionesT : "Gasolineras baratas por provincia"
     max-width: 360px;
     padding: 10px 14px;
     text-align: center;
-    color: var(--color-bark);
+    color: var(--color-tinta);
     background: rgba(255, 255, 255, 0.95);
     border-radius: 10px;
-    box-shadow: 0 4px 16px rgba(16, 67, 54, 0.15);
+    box-shadow: 0 4px 16px rgba(74, 32, 10, 0.15);
     z-index: 3;
     pointer-events: none;
   }
@@ -439,7 +439,7 @@ const tituloProvincias = z ? z.T.regionesT : "Gasolineras baratas por provincia"
     width: 72px;
     height: 8px;
     border-radius: 4px;
-    background: linear-gradient(90deg, #1a9850, #f2c94c, #d73027);
+    background: linear-gradient(90deg, var(--color-barato), var(--color-normal), var(--color-caro));
   }
   .mapa__abrir {
     display: none;
@@ -453,9 +453,9 @@ const tituloProvincias = z ? z.T.regionesT : "Gasolineras baratas por provincia"
     padding: 9px 14px;
     border: 0;
     border-radius: var(--radius-pills);
-    background: var(--color-canopy);
+    background: var(--color-brasa);
     color: #fff;
-    box-shadow: 0 4px 14px rgba(16, 67, 54, 0.3);
+    box-shadow: 0 4px 14px rgba(74, 32, 10, 0.3);
     cursor: pointer;
   }
 
@@ -472,7 +472,7 @@ const tituloProvincias = z ? z.T.regionesT : "Gasolineras baratas por provincia"
     gap: 2px;
     padding: 3px;
     border-radius: 12px;
-    background: var(--color-sage-mist);
+    background: var(--color-tinte);
     margin-bottom: 10px;
   }
   .mapa__pestanas [role="tab"] {
@@ -484,14 +484,14 @@ const tituloProvincias = z ? z.T.regionesT : "Gasolineras baratas por provincia"
     border: 0;
     border-radius: 9px;
     background: none;
-    color: var(--color-bark);
+    color: var(--color-tinta);
     cursor: pointer;
   }
   .mapa__pestanas [aria-selected="true"] {
-    background: var(--color-sheet-white);
+    background: var(--color-papel);
     font-weight: var(--font-weight-bold);
-    color: var(--color-canopy);
-    box-shadow: 0 1px 4px rgba(16, 67, 54, 0.15);
+    color: var(--color-brasa);
+    box-shadow: 0 1px 4px rgba(74, 32, 10, 0.15);
   }
   .mapa__asa {
     display: none;
@@ -504,7 +504,7 @@ const tituloProvincias = z ? z.T.regionesT : "Gasolineras baratas por provincia"
     background: none;
     font-size: 18px;
     cursor: pointer;
-    color: var(--color-slate);
+    color: var(--color-texto-2);
   }
   .mapa__ruta {
     display: grid;
@@ -521,7 +521,7 @@ const tituloProvincias = z ? z.T.regionesT : "Gasolineras baratas por provincia"
     align-items: center;
     gap: 8px;
     font-size: 14px;
-    color: var(--color-slate);
+    color: var(--color-texto-2);
   }
   .mapa__campo .mapa__resultados {
     left: 60px;
@@ -540,7 +540,7 @@ const tituloProvincias = z ? z.T.regionesT : "Gasolineras baratas por provincia"
     padding: 0;
     margin-bottom: 6px;
     font-size: 13px;
-    color: var(--color-slate);
+    color: var(--color-texto-2);
   }
   .mapa__desvio-op {
     display: flex;
@@ -554,19 +554,19 @@ const tituloProvincias = z ? z.T.regionesT : "Gasolineras baratas por provincia"
     min-height: 36px;
     padding: 6px 12px;
     border-radius: var(--radius-pills);
-    border: 1px solid var(--color-pale-sage);
-    background: var(--color-sheet-white);
-    color: var(--color-bark);
+    border: 1px solid var(--color-linea-2);
+    background: var(--color-papel);
+    color: var(--color-tinta);
     cursor: pointer;
     white-space: nowrap;
     transition: background-color 0.15s ease-out, border-color 0.15s ease-out;
   }
   .mapa__desvio-op button:hover {
-    border-color: var(--color-canopy);
+    border-color: var(--color-brasa);
   }
   .mapa__desvio-op button[aria-pressed="true"] {
-    background: var(--color-canopy);
-    border-color: var(--color-canopy);
+    background: var(--color-brasa);
+    border-color: var(--color-brasa);
     color: #fff;
   }
   /* Cuántas gasolineras hay con esa distancia (cuando ya hay ruta) */
@@ -583,7 +583,7 @@ const tituloProvincias = z ? z.T.regionesT : "Gasolineras baratas por provincia"
     gap: 6px;
     margin-top: 8px;
     font-size: 14px;
-    color: var(--color-slate);
+    color: var(--color-texto-2);
   }
   .mapa__desvio-otra[hidden] {
     display: none;
@@ -593,7 +593,7 @@ const tituloProvincias = z ? z.T.regionesT : "Gasolineras baratas por provincia"
     font-size: 16px;
     padding: 6px 10px;
     border-radius: 8px;
-    border: 1px solid var(--color-pale-sage);
+    border: 1px solid var(--color-linea-2);
   }
   .mapa__ruta-botones {
     display: flex;
@@ -623,9 +623,9 @@ const tituloProvincias = z ? z.T.regionesT : "Gasolineras baratas por provincia"
     font-size: 14px;
     padding: 8px 12px;
     border-radius: 10px;
-    border: 1px solid var(--color-pale-sage);
-    background: var(--color-sheet-white);
-    color: var(--color-bark);
+    border: 1px solid var(--color-linea-2);
+    background: var(--color-papel);
+    color: var(--color-tinta);
     cursor: pointer;
   }
   .mapa__editar {
@@ -653,19 +653,19 @@ const tituloProvincias = z ? z.T.regionesT : "Gasolineras baratas por provincia"
     font-size: 13px;
     padding: 4px 10px;
     border-radius: var(--radius-pills);
-    border: 1px solid var(--color-pale-sage);
-    background: var(--color-sheet-white);
-    color: var(--color-bark);
+    border: 1px solid var(--color-linea-2);
+    background: var(--color-papel);
+    color: var(--color-tinta);
     cursor: pointer;
   }
   .mapa__orden [aria-pressed="true"] {
-    border-color: var(--color-canopy);
-    color: var(--color-canopy);
+    border-color: var(--color-brasa);
+    color: var(--color-brasa);
     font-weight: var(--font-weight-bold);
   }
   .mapa__resumen {
     font-size: 13px;
-    color: var(--color-slate);
+    color: var(--color-texto-2);
     margin: 0 0 8px;
   }
   .mapa__resumen:empty {
@@ -688,8 +688,8 @@ const tituloProvincias = z ? z.T.regionesT : "Gasolineras baratas por provincia"
     text-align: left;
     font: inherit;
     font-size: 14px;
-    background: var(--color-sheet-white);
-    border: 1px solid var(--color-pale-sage);
+    background: var(--color-papel);
+    border: 1px solid var(--color-linea-2);
     border-radius: 10px;
     padding: 6px 10px 6px 6px;
     cursor: pointer;
@@ -699,7 +699,7 @@ const tituloProvincias = z ? z.T.regionesT : "Gasolineras baratas por provincia"
     gap: 8px;
   }
   .mapa__panel :global(ol button:hover) {
-    border-color: var(--color-canopy);
+    border-color: var(--color-brasa);
   }
   .mapa__panel :global(.txt) {
     display: grid;
@@ -707,7 +707,7 @@ const tituloProvincias = z ? z.T.regionesT : "Gasolineras baratas por provincia"
   }
   .mapa__panel :global(.nom) {
     font-weight: var(--font-weight-bold);
-    color: var(--color-bark);
+    color: var(--color-tinta);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -717,13 +717,13 @@ const tituloProvincias = z ? z.T.regionesT : "Gasolineras baratas por provincia"
     font-size: 11px;
     font-weight: var(--font-weight-bold);
     color: #fff;
-    background: #1a9850;
+    background: var(--color-brasa);
     border-radius: 4px;
     padding: 1px 5px;
     vertical-align: 1px;
   }
   .mapa__panel :global(.donde) {
-    color: var(--color-slate);
+    color: var(--color-texto-2);
     font-size: 12.5px;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -731,12 +731,12 @@ const tituloProvincias = z ? z.T.regionesT : "Gasolineras baratas por provincia"
   }
   .mapa__panel :global(.precio) {
     font-weight: var(--font-weight-bold);
-    color: var(--color-canopy);
+    color: var(--color-brasa);
     font-size: 15px;
     white-space: nowrap;
   }
   .mapa__panel :global(.vacio) {
-    color: var(--color-slate);
+    color: var(--color-texto-2);
     font-size: 14px;
   }
 
@@ -797,11 +797,11 @@ const tituloProvincias = z ? z.T.regionesT : "Gasolineras baratas por provincia"
   }
   .mapa :global(.popup__precios .actual) {
     font-weight: var(--font-weight-bold);
-    color: var(--color-canopy);
+    color: var(--color-brasa);
   }
   .mapa :global(.popup__pie) {
     font-size: 12px;
-    color: var(--color-slate);
+    color: var(--color-texto-2);
   }
   .mapa :global(.popup__acciones) {
     display: flex;
@@ -823,23 +823,23 @@ const tituloProvincias = z ? z.T.regionesT : "Gasolineras baratas por provincia"
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: var(--color-slate);
+    color: var(--color-texto-2);
   }
   .mapa :global(.popup__navegar a) {
     flex: 1 1 auto;
     text-align: center;
     padding: 7px 8px;
     min-height: 36px;
-    border: 1px solid var(--color-pale-sage);
+    border: 1px solid var(--color-linea-2);
     border-radius: 999px;
     font-size: 13px;
     font-weight: 600;
-    color: var(--color-canopy);
+    color: var(--color-brasa);
     text-decoration: none;
     white-space: nowrap;
   }
   .mapa :global(.popup__navegar a:hover) {
-    background: var(--color-cream-paper);
+    background: var(--color-fondo);
   }
   .mapa :global(.popup__parada) {
     display: block;
@@ -871,9 +871,9 @@ const tituloProvincias = z ? z.T.regionesT : "Gasolineras baratas por provincia"
     font: inherit;
     font-size: 12.5px;
     text-align: left;
-    color: var(--color-slate);
+    color: var(--color-texto-2);
     background: #fff;
-    border: 1px solid var(--color-pale-sage);
+    border: 1px solid var(--color-linea-2);
     border-radius: 12px;
     cursor: pointer;
     scroll-snap-align: start;
@@ -888,7 +888,7 @@ const tituloProvincias = z ? z.T.regionesT : "Gasolineras baratas por provincia"
   }
   .mapa__alternativas :global(.alt__tiempo strong) {
     font-size: 15px;
-    color: var(--color-bark);
+    color: var(--color-tinta);
     font-variant-numeric: tabular-nums;
   }
   .mapa__alternativas :global(.alt__tiempo em) {
@@ -898,7 +898,7 @@ const tituloProvincias = z ? z.T.regionesT : "Gasolineras baratas por provincia"
     margin-left: 4px;
   }
   .mapa__alternativas :global(.alt__nombre) {
-    color: var(--color-bark);
+    color: var(--color-tinta);
     white-space: nowrap;
   }
   .mapa__alternativas :global(.alt__datos) {
@@ -916,7 +916,7 @@ const tituloProvincias = z ? z.T.regionesT : "Gasolineras baratas por provincia"
     align-self: center;
     margin: 0 4px;
     font-size: 13px;
-    color: var(--color-slate);
+    color: var(--color-texto-2);
     white-space: nowrap;
   }
   .mapa :global(.mapa__ctrl-app) {
@@ -942,7 +942,7 @@ const tituloProvincias = z ? z.T.regionesT : "Gasolineras baratas por provincia"
     width: auto;
     margin: 0;
     padding: max(10px, env(safe-area-inset-top)) 12px 0;
-    background: var(--color-sheet-white, #fff);
+    background: var(--color-papel, #fff);
     grid-template-rows: auto auto minmax(0, 1fr);
     gap: 8px;
     height: 100vh;
@@ -982,11 +982,11 @@ const tituloProvincias = z ? z.T.regionesT : "Gasolineras baratas por provincia"
     white-space: nowrap;
   }
   .g-faq {
-    border-bottom: 1px solid var(--color-pale-sage);
+    border-bottom: 1px solid var(--color-linea-2);
     padding: 6px 0;
   }
   .g-faq summary {
-    color: var(--color-bark);
+    color: var(--color-tinta);
     cursor: pointer;
   }
   .g-faq p {
@@ -1091,9 +1091,9 @@ const tituloProvincias = z ? z.T.regionesT : "Gasolineras baratas por provincia"
       position: relative;
       z-index: 5;
       padding: 0 12px max(10px, env(safe-area-inset-bottom));
-      background: var(--color-sheet-white, #fff);
+      background: var(--color-papel, #fff);
       border-radius: 18px 18px 0 0;
-      box-shadow: 0 -6px 20px rgba(16, 67, 54, 0.18);
+      box-shadow: 0 -6px 20px rgba(74, 32, 10, 0.18);
       transition: height 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
     /* Casi a pantalla completa: para escribir la ruta con el teclado abierto o repasar una lista larga. */
@@ -1124,14 +1124,14 @@ const tituloProvincias = z ? z.T.regionesT : "Gasolineras baratas por provincia"
       width: 40px;
       height: 5px;
       border-radius: 3px;
-      background: var(--color-sage-mist);
+      background: var(--color-tinte);
     }
     .mapa--app .mapa__asa:focus-visible {
       outline: none;
     }
     .mapa--app .mapa__asa:focus-visible span {
-      background: var(--color-canopy);
-      box-shadow: 0 0 0 3px rgba(16, 67, 54, 0.25);
+      background: var(--color-brasa);
+      box-shadow: 0 0 0 3px rgba(74, 32, 10, 0.25);
     }
     /* La ilustración de la cabecera no cabe en el móvil: el mapa tiene que verse cuanto antes. */
     :global(.hero-ilus) {
@@ -1159,13 +1159,13 @@ const tituloProvincias = z ? z.T.regionesT : "Gasolineras baratas por provincia"
       position: sticky;
       top: 0;
       z-index: 3;
-      background: var(--color-sheet-white, #fff);
+      background: var(--color-papel, #fff);
     }
     .mapa--app .mapa__pestanas {
       position: sticky;
       top: 26px;
       z-index: 3;
-      box-shadow: 0 6px 8px -6px rgba(16, 67, 54, 0.25);
+      box-shadow: 0 6px 8px -6px rgba(74, 32, 10, 0.25);
     }
     /* Avisos («no hemos podido saber dónde estás»…) arriba del mapa: abajo los tapaba la hoja de la lista. */
     .mapa--app .mapa__estado {

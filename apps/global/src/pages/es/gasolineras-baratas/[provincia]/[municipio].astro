@@ -74,7 +74,7 @@ const titulo = g ? `Gasolineras en ${m.nombre}: precio hoy desde ${eurL(g.min)}`
   <section class="section section--white section--tight">
     <div class="wrap grid grid--2" style="gap:40px">
       <div>
-        <h2 style="font-size:22px;margin-bottom:12px">Preguntas frecuentes</h2>
+        <h2 class="h-sec">Preguntas frecuentes</h2>
         {preguntas.map((q) => (
           <details class="faq-c">
             <summary>{q.p}</summary>
@@ -85,7 +85,7 @@ const titulo = g ? `Gasolineras en ${m.nombre}: precio hoy desde ${eurL(g.min)}`
       {
         cerca.length > 0 && (
           <div>
-            <h2 style="font-size:22px;margin-bottom:12px">Gasolineras cerca de {m.nombre}</h2>
+            <h2 class="h-sec">Gasolineras cerca de {m.nombre}</h2>
             <ul class="lista-cerca">
               {cerca.map((x) => {
                 const s = stats(x.estaciones, "g95");
@@ -107,11 +107,11 @@ const titulo = g ? `Gasolineras en ${m.nombre}: precio hoy desde ${eurL(g.min)}`
 
 <style>
   .faq-c {
-    border-bottom: 1px solid var(--color-pale-sage);
+    border-bottom: 1px solid var(--color-linea-2);
     padding: 6px 0;
   }
   .faq-c summary {
-    color: var(--color-bark);
+    color: var(--color-tinta);
   }
   .faq-c p {
     padding: 4px 0 12px 20px;
